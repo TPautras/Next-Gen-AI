@@ -23,6 +23,59 @@ Two cases: one **real** case from our batch (C10) and the **synthetic** case DEM
 
 Both therefore miss every order placed between 1 January and the 26th birthday. That is why they agree: they share the same incomplete idea of a completed age.
 
+**The two complete queries, as returned** (last attempt of each cell in `traces-td1.csv`, 2026-10-21, column `sql`):
+
+```sql
+-- groq:qwen/qwen3.8-27b:C10 (returns 119410 on data/boutique.sqlite)
+SELECT COALESCE(SUM(o.quantity_product * p.price), 0) AS revenue_cents
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN product p ON o.product_id = p.product_id
+WHERE (
+    (strftime('%Y', o.date) - strftime('%Y', c.birth_date)) = 25
+    AND (strftime('%m', o.date) || strftime('%d', o.date)) >= (strftime('%m', c.birth_date) || strftime('%d', c.birth_date))
+)
+OR (
+    (strftime('%Y', o.date) - strftime('%Y', c.birth_date)) = 24
+    AND (strftime('%m', o.date) || strftime('%d', o.date)) < (strftime('%m', c.birth_date) || strftime('%d', c.birth_date))
+);
+
+-- openrouter:dots-studio/dots-3-note-preview:free:C10 (returns 119410 on data/boutique.sqlite)
+SELECT COALESCE(SUM(o.quantity_product * p.price), 0) AS revenue_cents
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN product p ON o.product_id = p.product_id
+WHERE 
+    -- Compute age exactly 25 at order date
+    CAST(strftime('%Y', o.date) AS INTEGER) - CAST(strftime('%Y', c.birth_date) AS INTEGER) = 25
+    AND (
+        CAST(strftime('%m-%d', o.date) AS TEXT) >= CAST(strftime('%m-%d', c.birth_date) AS TEXT)
+        OR CAST(strftime('%Y', o.date) AS INTEGER) > CAST(strftime('%Y', c.birth_date) AS INTEGER)
+    )
+    AND NOT (
+        CAST(strftime('%Y', o.date) AS INTEGER) - CAST(strftime('%Y', c.birth_date) AS INTEGER) = 25
+        AND CAST(strftime('%m-%d', o.date) AS TEXT) < CAST(strftime('%m-%d', c.birth_date) AS TEXT)
+    );
+```
+
+**The faulty clause, exactly.**
+
+- Qwen: the first branch, `year difference = 25 AND mmdd(order) >= mmdd(birth)`, is right but covers only half of age 25. The second branch should be `year difference = 26 AND mmdd(order) < mmdd(birth)`; it is written `= 24`, which is age 23, and matches no line.
+- Dots: the first condition `year difference = 25` already excludes the second half of age 25 (year difference 26, birthday ahead). The `OR year(order) > year(birth)` is always true once the difference is 25, so the parenthesis tests nothing, and the `AND NOT (...)` then removes the lines where the birthday is ahead. What is left is the same set as Qwen: `year difference = 25 AND birthday passed`.
+- The reference (`reference-td1.csv`, C10) keeps `year difference - (mm-dd(order) < mm-dd(birth)) = 25`, which covers both halves.
+
+**Delta diagnostic query on `data/boutique.sqlite`.** `td2/B-consensus/delta-C10.sql` flags each order line with the reference condition and with the faulty one, then lists by `customer_id` the lines where they differ. `python3 td2/B-consensus/delta_c10.py` opens the base read-only and runs the reference and the two returned queries. It then runs the delta and checks that the delta accounts for the gap. Output: `td2/B-consensus/delta-c10-output.json`.
+
+| customer_id | birth_date | order lines | first / last order day | revenue_cents | side |
+|---|---|---:|---|---:|---|
+| C004 | 2000-09-25 | 17 | 2026-01-22 / 2026-06-15 | 150260 | missed by faulty |
+| C005 | 2000-09-26 | 20 | 2026-01-06 / 2026-08-29 | 150240 | missed by faulty |
+| C007 | 2000-11-30 | 18 | 2026-01-20 / 2026-08-19 | 118740 | missed by faulty |
+| C022 | 2000-08-14 | 4 | 2026-04-01 / 2026-05-25 | 20330 | missed by faulty |
+| **total** | | **59** | | **439570** | |
+
+558980 - 119410 = **439570 cents**: the four customers account for the whole gap, and no line is wrongly added (0 cents). All four were born in 2000. Their orders in 2026 fall before their 26th birthday, so the year difference is 26 and they are 25: exactly the half of age 25 that both queries drop.
+
 **Declared quorums and what they return** (the vote never sees the reference):
 
 | Panel | Threshold | Decision on C10 | Source |
