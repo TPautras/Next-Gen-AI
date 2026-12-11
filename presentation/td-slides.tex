@@ -1,0 +1,194 @@
+% Three slides, one per session (TD 1, TD 2, TD 3), module "Next-Generation AI: trustworthy generative AI" (ESILV)
+% Build: latexmk -pdf td-slides.tex (in presentation/)
+% Template: presentation/example.tex (same colors and theme)
+% Every number comes from the repository files cited in the footer of each slide. Check them again if the traces change.
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% Colors of the template (three blues) plus two colors for the verdicts
+\definecolor{exemplary}{HTML}{0E3D7E}
+\definecolor{specialty}{HTML}{2370CD}
+\definecolor{commercial}{HTML}{84B9F3}
+\definecolor{muted}{HTML}{5C5C5C}
+\definecolor{light}{HTML}{F5F7FA}
+\definecolor{agecol}{HTML}{E3EEFB}
+\definecolor{ok}{HTML}{2F7D4F}
+\definecolor{bad}{HTML}{B3372E}
+
+% Simple theme: default layout, dark blue titles, no navigation icons, slide number at the bottom right
+\setbeamercolor{structure}{fg=exemplary}
+\setbeamercolor{frametitle}{fg=exemplary}
+\setbeamercolor{title}{fg=exemplary}
+\setbeamercolor{footline}{fg=muted}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamerfont{footline}{size=\scriptsize}
+
+% A large number with a short label under it, for the key numbers of a slide
+\newcommand{\keynumber}[2]{%
+  {\usebeamercolor[fg]{structure}\LARGE #1}\\[1pt]
+  {\small #2}\par\medskip}
+% Same, smaller, for slides with a table above
+\newcommand{\smallkeynumber}[2]{%
+  {\usebeamercolor[fg]{structure}\Large #1}\\[1pt]
+  {\footnotesize #2\par}}
+
+% Cells of the pivot: correct, wrong, wrong on the re-run of a cell that got HTTP 429 in the batch
+\newcommand{\Y}{\textcolor{ok}{$\checkmark$}}
+\newcommand{\N}{\textcolor{bad}{$\boldsymbol{\times}$}}
+\newcommand{\R}{\textcolor{bad}{$\boldsymbol{\times}$}}
+% Shaded column = question with an age filter
+\newcolumntype{a}{>{\columncolor{agecol}}c}
+
+\title{Trustworthy generative AI: five free models, twenty revenue questions}
+\subtitle{TD 1 to TD 3}
+\institute{ESILV, Next-Generation AI}
+
+\begin{document}
+
+% Slide 1: TD 1
+\begin{frame}{TD 1. Five models on twenty questions, every failure has an age filter}
+  \begin{center}
+    \scriptsize
+    \setlength{\tabcolsep}{2.6pt}
+    \begin{tabular}{l c a c c c c c a a a a c c c a a a a a c r}
+      \toprule
+      Question & 01 & 02 & 03 & 04 & 05 & 06 & 07 & 08 & 09 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & Correct \\
+      \midrule
+      gpt-oss-120b    & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \textbf{20/20} \\
+      gpt-oss-20b     & \Y & \N & \Y & \Y & \Y & \Y & \Y & \N & \Y & \Y & \N & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & 17/20 \\
+      qwen3.8-27b     & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \N & \Y & \Y & \Y & \Y & \N & \Y & \Y & \Y & \N & \Y & 16/20 \\
+      north-mini-code & \Y & \N & \Y & \Y & \Y & \Y & \Y & \N & \N & \N & \N & \Y & \Y & \Y & \Y & \Y & \N & \Y & \Y & \Y & 14/20 \\
+      dots-3-note     & \Y & \N & \Y & \Y & \Y & \Y & \Y & \N & \Y & \N & \Y & \Y & \Y & \Y & \N & \N & \N & \N & \Y & \Y & 13/20 \\
+      \bottomrule
+    \end{tabular}\\[3pt]
+    {\color{muted} Shaded columns: questions with an age filter. \N{} wrong value.}
+  \end{center}
+  \medskip
+
+  \begin{columns}[T]
+    \begin{column}{0.235\textwidth}
+      \smallkeynumber{20/20}{references in SQL, recomputed in Python with no shared code}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \smallkeynumber{100 / 104}{cells / attempts (nature real)}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \smallkeynumber{10/10}{questions without age are correct for all five models}
+    \end{column}
+  \end{columns}
+  \vfill
+
+  {\scriptsize\color{muted}Params: Temperature 0\par}
+\end{frame}
+
+% Slide 2: TD 2
+\begin{frame}{TD 2. The quorum abstains instead of publishing a wrong value}
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      Vote k-of-n on the TD 1 traces
+      \smallskip
+
+      {\footnotesize
+      \begin{tabular}{lccl}
+        \toprule
+        Panel & Correct & Wrong & Abstained \\
+        \midrule
+        2-of-3 & 18 & \textbf{0} & C10, C17 \\
+        3-of-5 & 16 & \textbf{0} & C02, C08, C10, C17 \\
+        \bottomrule
+      \end{tabular}\\[2pt]
+      {\scriptsize\color{muted} 2-of-3: gpt-oss-120b, north-mini-code, qwen3.8-27b. 3-of-5: all five.\par}}
+      \smallskip
+
+      Vote contract, 12/12 tests pass
+      \begin{itemize}\footnotesize
+        \item k is a strict majority: $n/2 < k \leq n$.
+        \item A member that does not answer stays in n, but it does not vote.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      Routing rule, one line per question family
+      \smallskip
+
+      {\footnotesize
+      \begin{tabular}{ll}
+        \toprule
+        Family & First model \\
+        \midrule
+        Period, product (10) & gpt-oss-20b, cheapest \\
+        Age on a date (8) & gpt-oss-120b \\
+        Age at the order (2) & gpt-oss-20b, thin evidence \\
+        Not covered & abstain, human \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+  \vfill
+  
+\end{frame}
+
+% Slide 3: TD 3, monitoring in production without reference values
+% Number of a check, same look in the diagram and in the table
+\newcommand{\badge}[1]{\tikz[baseline=(b.base)]\node[circle, fill=specialty, text=white, inner sep=1.2pt,
+  font=\scriptsize\bfseries] (b) {#1};}
+
+% Styles of the monitoring diagram (defined outside the frame because of the # in num)
+\tikzset{
+  box/.style={draw=exemplary, fill=light, rounded corners=2pt, minimum height=0.8cm,
+    text width=1.95cm, align=center, font=\footnotesize},
+  side/.style={draw=specialty, dashed, rounded corners=2pt, minimum height=0.6cm,
+    text width=3.6cm, align=center, font=\scriptsize},
+  num/.style={label={[circle, fill=specialty, text=white, inner sep=1.2pt, font=\scriptsize\bfseries]north west:#1}},
+  arrow/.style={-{Stealth}, thick, exemplary},
+  dasharrow/.style={-{Stealth}, thick, specialty, dashed}}
+
+\begin{frame}{TD 3. In production there is no reference: how to catch errors blind?}
+  \begin{center}
+    \begin{tikzpicture}
+      \node[box] (q) {Real question\\{\scriptsize no reference}};
+      \node[box, right=0.45cm of q] (llm) {LLM panel};
+      \node[box, num=1, right=0.45cm of llm] (shape) {Shape check};
+      \node[box, num=2, right=0.45cm of shape] (vote) {Vote k-of-n};
+      \node[box, right=0.75cm of vote] (out) {Figure to the customer};
+      \draw[arrow] (q) -- (llm);
+      \draw[arrow] (llm) -- (shape);
+      \draw[arrow] (shape) -- (vote);
+      \draw[arrow] (vote) -- node[above, font=\scriptsize] {agree} (out);
+      \node[side, num=3, above=0.35cm of llm] (fix) {Known-answer fixtures\\each deploy};
+      \node[side, below=0.35cm of vote, text width=2.1cm] (human) {Human review};
+      \node[side, num=4, below=0.35cm of out, text width=2.6cm] (audit) {Audit of a sample\\$\to$ real error rate};
+      \draw[dasharrow] (fix) -- (llm);
+      \draw[dasharrow] (vote) -- node[left, font=\scriptsize] {disagree} (human);
+      \draw[dasharrow] (out) -- (audit);
+    \end{tikzpicture}
+  \end{center}
+
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{cl>{\color{ok}}l>{\color{bad}}l}
+      \toprule
+      & Check & Catches & Misses (limit) \\
+      \midrule
+      \badge{1} & Shape check & broken query & a wrong value \\
+      \badge{2} & Vote disagreement & where to look (2 abstentions) & shared wrong logic (C10) \\
+      \badge{3} & Fixtures & known error types (1100 vs 100) & new error types \\
+      \badge{4} & Human audit & real error rate & slow, costly (0/20: up to 16.1\,\%) \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vfill
+
+  {\scriptsize\color{muted} \texttt{td1/sandbox\_sqlite.py}, \texttt{td2/A-quorum/}, \texttt{td2/B-consensus/}.
+  16.1\,\%: Wilson upper bound (95\,\%) for 0 errors in 20.\par}
+\end{frame}
+
+\end{document}
