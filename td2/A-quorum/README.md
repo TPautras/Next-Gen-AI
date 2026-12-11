@@ -48,7 +48,7 @@ Un seul modèle peut se tromper sans qu'on le voie. On fait voter plusieurs mod�
 
 ### 2.3 Les quatre exemples de l'atelier
 
-`python3 atelier-vote.py` (exemples **synthétiques** fournis par l'énoncé).
+`python3 td2/A-quorum/atelier-vote.py` (exemples **synthétiques** fournis par l'énoncé).
 
 | Exemple | n | k | Décision | Référence | Accord |
 |---|---|---|---|---|---|
@@ -175,8 +175,8 @@ Même mécanisme : 120b et qwen justes (605580), north, 20b et dots faux et disp
 
 ```
 python3 td2/A-quorum/vote_tests.py          # 12 tests du contrat -> td2/A-quorum/voting-tests.csv
-python3 atelier-vote.py            # 4 exemples synthétiques
-python3 atelier-vote.py --traces traces-td1.csv --case C02   # une question réelle, panel fixe
+python3 td2/A-quorum/atelier-vote.py            # 4 exemples synthétiques
+python3 td2/A-quorum/atelier-vote.py --traces traces-td1.csv --case C02   # une question réelle, panel fixe
 python3 td2/A-quorum/comparaisons.py        # tableau 2 sur 3 contre 3 sur 5
 ```
 

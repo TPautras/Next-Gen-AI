@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]   # racine du dépôt (le script est dans td2/A-quorum/)
+KIT = ROOT / "td1"   # données et code partagés du TD 1
 
 PANEL_3 = [
     ("groq", "openai/gpt-oss-120b"),
@@ -46,7 +47,7 @@ def propositions(rows, case, nature, panel):
 
 
 def load_vote():
-    spec = importlib.util.spec_from_file_location("student_skeleton", ROOT / "skeleton-multi-llm-en.py")
+    spec = importlib.util.spec_from_file_location("student_skeleton", KIT / "skeleton-multi-llm-en.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -70,9 +71,9 @@ def accord(resultat, reference):
 
 def tableau():
     """Imprime le tableau Markdown des 20 questions (2 sur 3 contre 3 sur 5), puis le détail des questions qui changent."""
-    rows = list(csv.DictReader(open(ROOT / "traces-td1.csv", encoding="utf-8")))
+    rows = list(csv.DictReader(open(KIT / "traces-td1.csv", encoding="utf-8")))
     references = {}   # case_id -> valeur de référence en centimes
-    for ligne in csv.DictReader(open(ROOT / "reference-td1.csv", encoding="utf-8")):
+    for ligne in csv.DictReader(open(KIT / "reference-td1.csv", encoding="utf-8")):
         references[ligne["case_id"]] = int(ligne["revenue_cents"])
     vote = load_vote()
 

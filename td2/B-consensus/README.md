@@ -4,7 +4,7 @@ Two cases: one **real** case from our batch (C10) and the **synthetic** case DEM
 
 ## Case 1: C10, real batch of 2026-10-21
 
-**Question C10** (age at the time of the order): total revenue of the order lines placed by customers who were exactly 25 years old on the day of the order. **Independent reference: 558980 cents.** It comes from `reference-td1.csv`, computed in SQL and recomputed in Python by `reference/independent_check.py`.
+**Question C10** (age at the time of the order): total revenue of the order lines placed by customers who were exactly 25 years old on the day of the order. **Independent reference: 558980 cents.** It comes from `reference-td1.csv`, computed in SQL and recomputed in Python by `td1/reference/independent_check.py`.
 
 | Model | Value | Trace cell |
 |---|---:|---|
@@ -26,7 +26,7 @@ Both therefore miss every order placed between 1 January and the 26th birthday. 
 **The two complete queries, as returned** (last attempt of each cell in `traces-td1.csv`, 2026-10-21, column `sql`):
 
 ```sql
--- groq:qwen/qwen3.8-27b:C10 (returns 119410 on data/boutique.sqlite)
+-- groq:qwen/qwen3.8-27b:C10 (returns 119410 on td1/data/boutique.sqlite)
 SELECT COALESCE(SUM(o.quantity_product * p.price), 0) AS revenue_cents
 FROM orders o
 JOIN customers c ON o.customer_id = c.customer_id
@@ -40,7 +40,7 @@ OR (
     AND (strftime('%m', o.date) || strftime('%d', o.date)) < (strftime('%m', c.birth_date) || strftime('%d', c.birth_date))
 );
 
--- openrouter:dots-studio/dots-3-note-preview:free:C10 (returns 119410 on data/boutique.sqlite)
+-- openrouter:dots-studio/dots-3-note-preview:free:C10 (returns 119410 on td1/data/boutique.sqlite)
 SELECT COALESCE(SUM(o.quantity_product * p.price), 0) AS revenue_cents
 FROM orders o
 JOIN customers c ON o.customer_id = c.customer_id
@@ -64,7 +64,7 @@ WHERE
 - Dots: the first condition `year difference = 25` already excludes the second half of age 25 (year difference 26, birthday ahead). The `OR year(order) > year(birth)` is always true once the difference is 25, so the parenthesis tests nothing, and the `AND NOT (...)` then removes the lines where the birthday is ahead. What is left is the same set as Qwen: `year difference = 25 AND birthday passed`.
 - The reference (`reference-td1.csv`, C10) keeps `year difference - (mm-dd(order) < mm-dd(birth)) = 25`, which covers both halves.
 
-**Delta diagnostic query on `data/boutique.sqlite`.** `td2/B-consensus/delta-C10.sql` flags each order line with the reference condition and with the faulty one, then lists by `customer_id` the lines where they differ. `python3 td2/B-consensus/delta_c10.py` opens the base read-only and runs the reference and the two returned queries. It then runs the delta and checks that the delta accounts for the gap. Output: `td2/B-consensus/delta-c10-output.json`.
+**Delta diagnostic query on `td1/data/boutique.sqlite`.** `td2/B-consensus/delta-C10.sql` flags each order line with the reference condition and with the faulty one, then lists by `customer_id` the lines where they differ. `python3 td2/B-consensus/delta_c10.py` opens the base read-only and runs the reference and the two returned queries. It then runs the delta and checks that the delta accounts for the gap. Output: `td2/B-consensus/delta-c10-output.json`.
 
 | customer_id | birth_date | order lines | first / last order day | revenue_cents | side |
 |---|---|---:|---|---:|---|

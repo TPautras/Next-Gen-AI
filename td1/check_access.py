@@ -13,9 +13,9 @@ Usage:
     pip install requests
     export GROQ_API_KEY="gsk_..."
     export OPENROUTER_API_KEY="sk-or-v1-..."
-    python3 check_access.py                 # database of the kit: data/boutique.sqlite
-    python3 check_access.py --db PATH       # another copy of boutique.sqlite (manifest.json beside it)
-    python3 check_access.py --no-network    # Python and database checks only
+    python3 td1/check_access.py                 # database of the kit: td1/data/boutique.sqlite
+    python3 td1/check_access.py --db PATH       # another copy of boutique.sqlite (manifest.json beside it)
+    python3 td1/check_access.py --no-network    # Python and database checks only
 
 Only dependency: requests (plus the standard library). Python 3.10+.
 """

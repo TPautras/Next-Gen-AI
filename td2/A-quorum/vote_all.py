@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+KIT = ROOT / "td1"   # données et code partagés du TD 1
+HERE_A = Path(__file__).resolve().parent
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--traces", default="traces-td1.csv")
@@ -24,8 +26,8 @@ args = parser.parse_args()
 rows = []
 for i in range(1, 21):
     case = f"C{i:02d}"
-    run = subprocess.run([sys.executable, str(ROOT / "atelier-vote.py"), "--traces", args.traces, "--case", case,
-                          "--nature", args.nature], cwd=ROOT, capture_output=True, text=True)
+    run = subprocess.run([sys.executable, str(HERE_A / "atelier-vote.py"), "--traces", args.traces, "--case", case,
+                          "--nature", args.nature], cwd=KIT, capture_output=True, text=True)
     if run.returncode:
         raise SystemExit(f"{case}: {run.stderr.strip()}")
     result = json.loads(run.stdout)

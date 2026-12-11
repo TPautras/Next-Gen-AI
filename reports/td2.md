@@ -6,7 +6,7 @@ Built on the TD 1 traces only (`traces-td1.csv`, nature real, 2026-10-21). No ne
 
 | Step | Result | Evidence |
 |---|---|---|
-| k-of-n vote | `Orchestrateur.vote_k_sur_n` completed in `skeleton-multi-llm-en.py`. Only executed proposals carrying a value vote. Unavailable members stay in n. k must satisfy `n // 2 < k <= n`, otherwise `ValueError`. A duplicate (provider, model) pair raises `ValueError`. The vote never invents a value. | the code; `python3 atelier-vote.py` gives `td2/A-quorum/atelier-vote-synthetic.jsonl` |
+| k-of-n vote | `Orchestrateur.vote_k_sur_n` completed in `skeleton-multi-llm-en.py`. Only executed proposals carrying a value vote. Unavailable members stay in n. k must satisfy `n // 2 < k <= n`, otherwise `ValueError`. A duplicate (provider, model) pair raises `ValueError`. The vote never invents a value. | the code; `python3 td2/A-quorum/atelier-vote.py` gives `td2/A-quorum/atelier-vote-synthetic.jsonl` |
 | Contract tests | 12/12 pass: agreement, unanimity, disagreement, one or two or all members unavailable, a wrong consensus, 3-of-5 with unavailable members, a duplicate route, k not a majority, k above n | `python3 td2/A-quorum/vote_tests.py` gives `td2/A-quorum/voting-tests.csv` |
 | Twenty decisions | 2-of-3 on the workshop panel (gpt-oss-120b, north-mini-code, qwen3.8-27b): 18 correct consensus, **0 wrong consensus**, 2 abstentions (C10, C17) | `python3 td2/A-quorum/vote_all.py` gives `td2/A-quorum/vote-decisions.csv` |
 | 3-of-5 variant | All five models: 16 correct consensus, 0 wrong, 4 abstentions (C02, C08, C10, C17) | `td2/A-quorum/vote-decisions-3of5.csv` (from `td3/configurations.py`) |

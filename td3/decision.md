@@ -4,7 +4,7 @@ All figures come from `td3/configuration-comparison.csv` and `td3/cost-calculati
 
 ## Configuration table (twenty questions)
 
-API-equivalent cost and real spend are two separate columns and are never added together. The token counts cover priced attempts only. Prices are Groq Developer, checked 2026-10-05 (https://console.groq.com/docs/models, via `kit-td1/methode-cout-en.md`), USD excl. tax per million tokens: gpt-oss-120b 0.15 / 0.60, gpt-oss-20b 0.075 / 0.30, qwen3.8-27b 0.80 / 4.00. north-mini-code and dots-3-note have no documented paid route of the exact same model, so their equivalent is N/A.
+API-equivalent cost and real spend are two separate columns and are never added together. The token counts cover priced attempts only. Prices are Groq Developer, checked 2026-10-05 (https://console.groq.com/docs/models, via `td1/kit/methode-cout-en.md`), USD excl. tax per million tokens: gpt-oss-120b 0.15 / 0.60, gpt-oss-20b 0.075 / 0.30, qwen3.8-27b 0.80 / 4.00. north-mini-code and dots-3-note have no documented paid route of the exact same model, so their equivalent is N/A.
 
 | Configuration | Correct / wrong / abstained | Attempts (retries incl.) | Priced attempts | Input / output tokens (priced) | API equivalent, USD excl. tax | Real spend, USD excl. tax |
 |---|---|---:|---:|---|---:|---:|
@@ -19,7 +19,7 @@ Notes:
 
 - **Missing measurements stay missing.** The five Qwen HTTP 429 attempts (C16, C17 ×2, C19, C20) carry no token counter, so they are unquantified rather than zero. The north-mini-code and dots attempts have tokens but no exact-model price. Both reasons appear in `missing_fields` of `td3/cost-calculation.csv`.
 - **Output tokens are counted once.** They equal `tokens_completion`, which already contains the reasoning tokens on these responses (completion ≥ reasoning on every row). `tokens_reasoning` is information only. Plain text, no cache, no tools.
-- **Real spend.** OpenRouter rows carry `cost_native = 0`, measured. Groq rows carry no native cost, so their 0 rests on the Free-plan evidence in `evidence/plans.md` (2026-10-21), not on the empty field.
+- **Real spend.** OpenRouter rows carry `cost_native = 0`, measured. Groq rows carry no native cost, so their 0 rests on the Free-plan evidence in `td1/evidence/plans.md` (2026-10-21), not on the empty field.
 - **The routing rule is in-sample.** It was written from these same twenty results, so 20/20 is optimistic by construction.
 
 ## Named use case: a revenue figure shown to the customer

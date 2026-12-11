@@ -4,7 +4,7 @@
 Multi-model orchestration skeleton - TD "Trustworthy generative AI" (ESILV).
 
 Protocol of the practical work, the same for every sub-group: one SQLite base
-(`data/boutique.sqlite`), the same twenty questions (`questions-td1.json`), and
+(`td1/data/boutique.sqlite`), the same twenty questions (`questions-td1.json`), and
 one reference value per question that YOU compute without any model
 (`reference-td1.csv`). For each question and each model, the program:
 
@@ -42,12 +42,12 @@ What YOU complete:
 
 Standard library only. Python 3.10 or later.
 
-    python3 skeleton-multi-llm-en.py --demo                      # three simulated models, no key, no network
-    python3 skeleton-multi-llm-en.py --run                       # the required models on the twenty questions
-    python3 skeleton-multi-llm-en.py --run --cases C01,C02       # a subset of questions
-    python3 skeleton-multi-llm-en.py --run --models groq:openai/gpt-oss-120b openrouter:cohere/north-mini-code:free
-    python3 skeleton-multi-llm-en.py --replay traces-reelles.jsonl   # offline: re-run the stored SQL of each trace
-    python3 skeleton-multi-llm-en.py --rates                     # rates per model from traces-td1.jsonl
+    python3 td1/skeleton-multi-llm-en.py --demo                      # three simulated models, no key, no network
+    python3 td1/skeleton-multi-llm-en.py --run                       # the required models on the twenty questions
+    python3 td1/skeleton-multi-llm-en.py --run --cases C01,C02       # a subset of questions
+    python3 td1/skeleton-multi-llm-en.py --run --models groq:openai/gpt-oss-120b openrouter:cohere/north-mini-code:free
+    python3 td1/skeleton-multi-llm-en.py --replay traces-reelles.jsonl   # offline: re-run the stored SQL of each trace
+    python3 td1/skeleton-multi-llm-en.py --rates                     # rates per model from traces-td1.jsonl
 """
 
 from __future__ import annotations
@@ -80,9 +80,9 @@ RESOURCES = {
     "sandbox": (HERE / "sandbox_sqlite.py", PROTOTYPE / "sandbox_sqlite.py"),
     "schema": (HERE / "schema.sql", PROTOTYPE / "schema.sql"),
     "db": (HERE / "data" / "boutique.sqlite", PROTOTYPE / "data" / "seed-20260925" / "boutique.sqlite"),
-    "questions": (HERE / "questions-td1.json", HERE / "kit-td1" / "questions-td1.json"),
+    "questions": (HERE / "questions-td1.json", HERE / "kit" / "questions-td1.json"),
     "models": (HERE / "modeles-autorises.json", HERE / "acces-modeles" / "modeles-autorises.json"),
-    "reference": (HERE / "reference-td1.csv", HERE / "kit-td1" / "reference-td1.csv"),
+    "reference": (HERE / "reference-td1.csv", HERE / "kit" / "reference-td1.csv"),
 }
 
 
@@ -763,7 +763,7 @@ def main() -> int:
     parser.add_argument("--cases", default=None, help="comma-separated question identifiers, default: all twenty")
     parser.add_argument("--models", nargs="*", default=None, help="explicit provider:model names, default: the required models")
     parser.add_argument("--optional", action="store_true", help="include the optional model of the selection")
-    parser.add_argument("--db", type=Path, default=None, help="SQLite base, default: data/boutique.sqlite")
+    parser.add_argument("--db", type=Path, default=None, help="SQLite base, default: td1/data/boutique.sqlite")
     parser.add_argument("--questions", type=Path, default=None, help="default: questions-td1.json")
     parser.add_argument("--reference", type=Path, default=None, help="your references, default: reference-td1.csv")
     parser.add_argument("--models-config", type=Path, default=None, help="default: modeles-autorises.json")

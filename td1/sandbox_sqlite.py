@@ -13,7 +13,7 @@ A rejected query returns a structured reason so that the trace stays usable.
 Functions that do not exist in the Python build (readfile, writefile) fail as
 "no such function" before the authorizer sees them; they are refused either way.
 
-    python3 sandbox_sqlite.py --db data/seed-20260925/boutique.sqlite   # self-tests
+    python3 td1/sandbox_sqlite.py --db data/seed-20260925/boutique.sqlite   # self-tests
 """
 from __future__ import annotations
 

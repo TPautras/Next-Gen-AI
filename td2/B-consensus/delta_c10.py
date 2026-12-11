@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the C10 delta diagnostic on data/boutique.sqlite, opened read-only.
+"""Run the C10 delta diagnostic on td1/data/boutique.sqlite, opened read-only.
 
 1. Runs the reference query of reference-td1.csv and the two queries returned by
    qwen3.8-27b and dots-3-note in TD 1 (read from traces-td1.csv, last attempt).
@@ -14,8 +14,9 @@ import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+KIT = ROOT / "td1"   # données et code partagés du TD 1
 HERE = Path(__file__).resolve().parent
-DB = ROOT / "data" / "boutique.sqlite"
+DB = KIT / "data" / "boutique.sqlite"
 FAULTY = {("groq", "qwen/qwen3.8-27b"), ("openrouter", "dots-studio/dots-3-note-preview:free")}
 
 
@@ -26,10 +27,10 @@ def scalar(con, sql):
 def main():
     con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
 
-    reference_sql = next(r["sql"] for r in csv.DictReader(open(ROOT / "reference-td1.csv", encoding="utf-8"))
+    reference_sql = next(r["sql"] for r in csv.DictReader(open(KIT / "reference-td1.csv", encoding="utf-8"))
                          if r["case_id"] == "C10")
     last = {}
-    for r in csv.DictReader(open(ROOT / "traces-td1.csv", encoding="utf-8")):
+    for r in csv.DictReader(open(KIT / "traces-td1.csv", encoding="utf-8")):
         if r["case_id"] == "C10" and (r["provider"], r["model_requested"]) in FAULTY:
             last[f'{r["provider"]}:{r["model_requested"]}'] = r["sql"]  # rows are chronological
 
@@ -54,7 +55,7 @@ def main():
                                                     for m, v in values.items() if m != "reference"),
         "delta_rows_account_for_gap": all(g == missed - added for g in gaps.values()),
     }
-    out = {"case_id": "C10", "nature": "real queries from traces-td1.csv, executed on data/boutique.sqlite",
+    out = {"case_id": "C10", "nature": "real queries from traces-td1.csv, executed on td1/data/boutique.sqlite",
            "values_cents": values, "gap_cents": gaps, "delta_rows": detail,
            "missed_cents": missed, "wrongly_added_cents": added,
            "reconciliation": reconciliation, "checks": checks}

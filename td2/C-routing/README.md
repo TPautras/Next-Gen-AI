@@ -24,7 +24,7 @@ An unavailable member stays in n and casts no vote. Two routes of the same provi
 
 ## Simulator
 
-`python3 atelier-routage.py` (supplied rule) gives `td2/C-routing/routing-simulator-before.jsonl`. `python3 td2/C-routing/routage-adapte.py` (this rule: the five models and the paid route, eligibility by family, cash = API equivalent per question) gives `td2/C-routing/routing-simulator-after.jsonl`.
+`python3 td2/C-routing/atelier-routage.py` (supplied rule) gives `td2/C-routing/routing-simulator-before.jsonl`. `python3 td2/C-routing/routage-adapte.py` (this rule: the five models and the paid route, eligibility by family, cash = API equivalent per question) gives `td2/C-routing/routing-simulator-after.jsonl`.
 
 | ID | Situation | Selected action | Reason tied to the rule | Evidence or explicit assumption |
 |---|---|---|---|---|

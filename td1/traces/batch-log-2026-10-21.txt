@@ -20,7 +20,7 @@
   [correct     ] groq:openai/gpt-oss-120b                             value=     1990 reference=     1990    1256 ms  
   [correct     ] groq:openai/gpt-oss-120b                             value=  1106090 reference=  1106090     616 ms  
 
-Traces: 20 line(s) in traces/state-A.jsonl, all attempts exported to traces/traces-A.csv
+Traces: 20 line(s) in td1/traces/state-A.jsonl, all attempts exported to td1/traces/traces-A.csv
 
 model                                                nature     cases  run  correct invalid rejected not run   accuracy
 -----------------------------------------------------------------------------------------------------------------------
@@ -47,7 +47,7 @@ groq:openai/gpt-oss-120b                             real          20   20      
   [correct     ] groq:openai/gpt-oss-20b                              value=     1990 reference=     1990    1488 ms  
   [correct     ] groq:openai/gpt-oss-20b                              value=  1106090 reference=  1106090     350 ms  
 
-Traces: 20 line(s) in traces/state-B.jsonl, all attempts exported to traces/traces-B.csv
+Traces: 20 line(s) in td1/traces/state-B.jsonl, all attempts exported to td1/traces/traces-B.csv
 
 model                                                nature     cases  run  correct invalid rejected not run   accuracy
 -----------------------------------------------------------------------------------------------------------------------
@@ -74,7 +74,7 @@ groq:openai/gpt-oss-20b                              real          20   20      
   [correct     ] openrouter:cohere/north-mini-code:free               value=     1990 reference=     1990    3350 ms  
   [correct     ] openrouter:cohere/north-mini-code:free               value=  1106090 reference=  1106090    1001 ms  
 
-Traces: 20 line(s) in traces/state-C.jsonl, all attempts exported to traces/traces-C.csv
+Traces: 20 line(s) in td1/traces/state-C.jsonl, all attempts exported to td1/traces/traces-C.csv
 
 model                                                nature     cases  run  correct invalid rejected not run   accuracy
 -----------------------------------------------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ openrouter:cohere/north-mini-code:free               real          20   20      
   [not_executed] groq:qwen/qwen3.8-27b                                value=        - reference=  1106090      50 ms  HTTP 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m5c71m6festbf3q27m0t2tmj` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 950, Requested 233. Pleas
   [correct     ] groq:qwen/qwen3.8-27b                                value=  1106090 reference=  1106090     370 ms  
 
-Traces: 24 line(s) in traces/state-D.jsonl, all attempts exported to traces/traces-D.csv
+Traces: 24 line(s) in td1/traces/state-D.jsonl, all attempts exported to td1/traces/traces-D.csv
 
 model                                                nature     cases  run  correct invalid rejected not run   accuracy
 -----------------------------------------------------------------------------------------------------------------------
@@ -132,7 +132,7 @@ groq:qwen/qwen3.8-27b                                real          20   19      
   [correct     ] openrouter:dots-studio/dots-3-note-preview:free      value=     1990 reference=     1990    3373 ms  
   [correct     ] openrouter:dots-studio/dots-3-note-preview:free      value=  1106090 reference=  1106090    3005 ms  
 
-Traces: 20 line(s) in traces/state-E.jsonl, all attempts exported to traces/traces-E.csv
+Traces: 20 line(s) in td1/traces/state-E.jsonl, all attempts exported to td1/traces/traces-E.csv
 
 model                                                nature     cases  run  correct invalid rejected not run   accuracy
 -----------------------------------------------------------------------------------------------------------------------

@@ -6,9 +6,9 @@ Session of 2026-10-21. Pack 2026-10-18-students-1. Every figure below links to t
 
 | Step | Result | Evidence |
 |---|---|---|
-| Environment | Python 3.13.7, `requests` 2.34.2 in `.venv`; database hash identical to the manifest; five models `[OK]` | `evidence/check-access-2026-10-21.txt` (3 Groq + 2 OpenRouter probe calls, outside the batch) |
-| References | 20/20 values computed in SQL on the read-only base, then recomputed independently in Python from the CSV files: 20/20 agree | `reference-td1.csv`, `reference/build_reference.py`, `reference/independent_check.py` |
-| Batch | 100 cells, 104 attempts: 60 Groq cells (A, B, D) and 40 OpenRouter cells (C, E); 4 retries, all on Qwen after HTTP 429 | `traces/traces-{A..E}.csv`, `traces/state-{A..E}.jsonl`, merged into `traces-td1.csv` and `traces-td1.jsonl`; console log `traces/batch-log-2026-10-21.txt` |
+| Environment | Python 3.13.7, `requests` 2.34.2 in `.venv`; database hash identical to the manifest; five models `[OK]` | `td1/evidence/check-access-2026-10-21.txt` (3 Groq + 2 OpenRouter probe calls, outside the batch) |
+| References | 20/20 values computed in SQL on the read-only base, then recomputed independently in Python from the CSV files: 20/20 agree | `reference-td1.csv`, `td1/reference/build_reference.py`, `td1/reference/independent_check.py` |
+| Batch | 100 cells, 104 attempts: 60 Groq cells (A, B, D) and 40 OpenRouter cells (C, E); 4 retries, all on Qwen after HTTP 429 | `td1/traces/traces-{A..E}.csv`, `td1/traces/state-{A..E}.jsonl`, merged into `traces-td1.csv` and `traces-td1.jsonl`; console log `td1/traces/batch-log-2026-10-21.txt` |
 | Summaries | Long comparison (100 rows), pivot, five-model sheet | `td1/model-question-comparison-en.csv`, `td1/pivot-models-x-questions.md`, `td1/five-model-summary-en.csv` |
 
 ### Conventions of the reference (R1)
@@ -33,7 +33,7 @@ All five models are correct on the ten questions with only a period and/or produ
 
 ## Reading the traces (R2)
 
-**Selected trace:** `groq:qwen/qwen3.8-27b:C17`, rows dated 2026-10-21 in `traces/traces-D.csv`.
+**Selected trace:** `groq:qwen/qwen3.8-27b:C17`, rows dated 2026-10-21 in `td1/traces/traces-D.csv`.
 
 - **Attempt 1:** HTTP 429 with the error "Rate limit reached … on output tokens per minute (OTPM): Limit 1000, Used 916, Requested 175". Verdict `not_executed`.
 - **Attempt 2:** saved as its own row, after the skeleton's retry pause. HTTP 429 again (Used 816, Requested 186).

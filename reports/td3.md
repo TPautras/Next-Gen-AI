@@ -9,8 +9,8 @@ Built on the TD 1 traces only (nature real, 2026-10-21). No new model call was m
 | Cost worksheet | One row per attempt used by each configuration, giving tokens, native cost, exact-model comparator, dated price, API equivalent and missing fields | `python3 td3/configurations.py` gives `td3/cost-calculation.csv` |
 | Configuration table | Six configurations, with API equivalent and real spend in separate columns, coverage stated, and N/A totals where a price or token count is missing | `td3/configuration-comparison.csv` |
 | Decision | Use case "revenue figure shown to the customer": routing + 2-of-3 quorum on age questions, abstention to a human | `td3/decision.md` |
-| Slides | Three slides: the models compared, the quorum and the wrong consensus, the recommended configuration | `slides/slides.html` |
-| Demo | One call, the verdict and the vote, live or replay | `demo/demo-one-question.sh` |
+| Slides | Three slides: the models compared, the quorum and the wrong consensus, the recommended configuration | `td3/slides/slides.html` |
+| Demo | One call, the verdict and the vote, live or replay | `td3/demo/demo-one-question.sh` |
 
 ## C1: two cost columns that do not mix
 
@@ -32,7 +32,7 @@ Built on the TD 1 traces only (nature real, 2026-10-21). No new model call was m
 | Routing + quorum | 0.014999 | 29/43 attempts |
 
   The reasons: north-mini-code and dots have no paid route of the same model, and Qwen's 429 attempts carry no tokens.
-- **Real spend is 0 everywhere:** OpenRouter `cost_native = 0` is measured, and the Groq Free plan is evidenced in `evidence/plans.md`, not derived from the empty `cost_native` field.
+- **Real spend is 0 everywhere:** OpenRouter `cost_native = 0` is measured, and the Groq Free plan is evidenced in `td1/evidence/plans.md`, not derived from the empty `cost_native` field.
 
 ## C2: a decision derived from the cost of an error
 
@@ -54,7 +54,7 @@ These are on the third slide and in `td3/decision.md`:
 
 ## Not done or open
 
-- **Video:** the demonstration video is still to record, with `bash demo/demo-one-question.sh`. Live mode makes one real call on C10; `--replay` uses no network and its output is labelled `replay`.
+- **Video:** the demonstration video is still to record, with `bash td3/demo/demo-one-question.sh`. Live mode makes one real call on C10; `--replay` uses no network and its output is labelled `replay`.
 - **Complete cost of the recommended configuration:** this needs a dated paid price for north-mini-code, or a priced model of another family in its place.
 
 ## Contributions

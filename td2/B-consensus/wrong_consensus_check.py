@@ -19,19 +19,20 @@ import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+KIT = ROOT / "td1"   # données et code partagés du TD 1
 CASE = "C10"
 
-with (ROOT / "traces-td1.csv").open(newline="", encoding="utf-8") as stream:
+with (KIT / "traces-td1.csv").open(newline="", encoding="utf-8") as stream:
     rows = [r for r in csv.DictReader(stream) if r["case_id"] == CASE and r["nature"] == "real"]
 latest = {}
 for row in rows:
     latest[row["model_requested"]] = row
-with (ROOT / "reference-td1.csv").open(newline="", encoding="utf-8") as stream:
+with (KIT / "reference-td1.csv").open(newline="", encoding="utf-8") as stream:
     reference_sql = next(r["sql"] for r in csv.DictReader(stream) if r["case_id"] == CASE)
 
-shop = sqlite3.connect(f"file:{ROOT / 'data' / 'boutique.sqlite'}?mode=ro", uri=True)
+shop = sqlite3.connect(f"file:{KIT / 'data' / 'boutique.sqlite'}?mode=ro", uri=True)
 fixture = sqlite3.connect(":memory:")
-fixture.executescript((ROOT / "schema.sql").read_text(encoding="utf-8"))
+fixture.executescript((KIT / "schema.sql").read_text(encoding="utf-8"))
 fixture.executescript("""
 INSERT INTO product VALUES ('a', 100), ('b', 1000);
 INSERT INTO customers VALUES ('K1', '2025-01-01 00:00:00', '2001-03-01'),   -- order 2026-06-01: diff 25, birthday passed, age 25

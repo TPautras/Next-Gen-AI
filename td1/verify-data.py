@@ -2,8 +2,8 @@
 """Check the distributed data without a network call or reference answers.
 
 Run before and after an experiment and keep both JSON outputs:
-    python3 verify-data.py > data-check-before.json
-    python3 verify-data.py > data-check-after.json
+    python3 td1/verify-data.py > data-check-before.json
+    python3 td1/verify-data.py > data-check-after.json
 """
 import hashlib
 import json

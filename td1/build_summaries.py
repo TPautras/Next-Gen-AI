@@ -15,7 +15,8 @@ import csv
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent   # td1/
+ROOT = HERE
 MEMBERS = "ABCDE"
 SHORT = {"openai/gpt-oss-120b": "gpt-oss-120b", "openai/gpt-oss-20b": "gpt-oss-20b",
          "cohere/north-mini-code:free": "north-mini-code", "qwen/qwen3.8-27b": "qwen3.8-27b",
@@ -34,7 +35,7 @@ def main() -> int:
         path = ROOT / "traces" / f"traces-{member}.csv"
         for index, row in enumerate(read_csv(path), start=2):        # line 1 is the header
             rows.append(row)
-            source[id(row)] = f"traces/traces-{member}.csv:{index}"
+            source[id(row)] = f"td1/traces/traces-{member}.csv:{index}"
     rows.sort(key=lambda r: (r["date_utc"], r["cell_id"], int(r["attempts"])))
     header = list(rows[0])
     with (ROOT / "traces-td1.csv").open("w", newline="", encoding="utf-8") as stream:
@@ -45,7 +46,7 @@ def main() -> int:
         for row in rows:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    explanations = json.loads((ROOT / "td1" / "explanations.json").read_text(encoding="utf-8"))
+    explanations = json.loads((HERE / "explanations.json").read_text(encoding="utf-8"))
     latest = {}
     for row in rows:
         latest[row["cell_id"]] = row
@@ -70,7 +71,7 @@ def main() -> int:
                                "trace_file": f"traces-td1.csv; {source[id(cell)]}", "cell_id": cell["cell_id"],
                                "nature": cell["nature"], "status": cell["verdict"], "value_cents": cell["value"],
                                "reference_cents": cell["reference"], "explanation": text})
-    with (ROOT / "td1/model-question-comparison-en.csv").open("w", newline="", encoding="utf-8") as stream:
+    with (HERE / "model-question-comparison-en.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(comparison[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(comparison)
@@ -88,7 +89,7 @@ def main() -> int:
         lines.append(f"| {SHORT[model]} | " + " | ".join(mark.get(cells[c]["status"], cells[c]["status"]) for c in cases)
                      + f" | {good}/20 |")
     lines += ["", "Question types: " + "; ".join(f"{c} {questions[c]['type']}" for c in cases)]
-    (ROOT / "td1" / "pivot-models-x-questions.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (HERE / "pivot-models-x-questions.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     families = {}
     for model in models:
@@ -101,7 +102,7 @@ def main() -> int:
         out["all"] = _count(cells)
         out["wrong_cases"] = [c["case_id"] for c in cells if c["status"] != "correct"]
         families[model] = out
-    (ROOT / "td1" / "family-results.json").write_text(json.dumps(families, indent=1) + "\n", encoding="utf-8")
+    (HERE / "family-results.json").write_text(json.dumps(families, indent=1) + "\n", encoding="utf-8")
     print("\n".join(lines))
     print(json.dumps(families, indent=1))
     return 0

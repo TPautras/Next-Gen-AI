@@ -7,7 +7,7 @@ Outputs:
 - td3/configuration-comparison.csv  one row per configuration
 - td2/A-quorum/vote-decisions-3of5.csv       the 3-of-5 vote on the five models
 
-Rules (kit-td1/methode-cout-en.md):
+Rules (td1/kit/methode-cout-en.md):
 - API equivalent = (input x input price + output x output price) / 1e6, USD excl. tax;
 - output tokens = tokens_completion; on these OpenAI-compatible responses the
   reasoning count is a detail of completion_tokens (completion >= reasoning on
@@ -17,7 +17,7 @@ Rules (kit-td1/methode-cout-en.md):
   the known subtotal is labelled as such, with coverage known/total attempts;
 - real spend: OpenRouter rows carry cost_native = 0 (measured, :free routes);
   Groq rows carry no native cost, so their real spend is 0 only from evidence of
-  the Free plan (evidence/plans.md), otherwise N/A.
+  the Free plan (td1/evidence/plans.md), otherwise N/A.
 
     python3 td3/configurations.py
 """
@@ -29,20 +29,21 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("skeleton", ROOT / "skeleton-multi-llm-en.py")
+KIT = ROOT / "td1"
+spec = importlib.util.spec_from_file_location("skeleton", KIT / "skeleton-multi-llm-en.py")
 skeleton = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = skeleton
 spec.loader.exec_module(skeleton)
 
-PRICE_DATE, PRICE_SOURCE = "2026-10-05", "https://console.groq.com/docs/models (Groq Developer, via kit-td1/methode-cout-en.md)"
+PRICE_DATE, PRICE_SOURCE = "2026-10-05", "https://console.groq.com/docs/models (Groq Developer, via td1/kit/methode-cout-en.md)"
 PRICES = {   # exact same model, paid route, USD excl. tax per million tokens (input, output)
     "openai/gpt-oss-120b": ("Groq Developer openai/gpt-oss-120b", 0.15, 0.60),
     "openai/gpt-oss-20b": ("Groq Developer openai/gpt-oss-20b", 0.075, 0.30),
     "qwen/qwen3.8-27b": ("Groq Developer qwen/qwen3.8-27b", 0.80, 4.00),
 }
 NO_PRICE = "no documented paid route of the exact same model (OpenRouter catalogue 2026-10-14: free route only)"
-GROQ_FREE_PLAN_EVIDENCED = (ROOT / "evidence" / "plans.md").exists() and \
-    "groq_free_plan: confirmed" in (ROOT / "evidence" / "plans.md").read_text(encoding="utf-8")
+GROQ_FREE_PLAN_EVIDENCED = (KIT / "evidence" / "plans.md").exists() and \
+    "groq_free_plan: confirmed" in (KIT / "evidence" / "plans.md").read_text(encoding="utf-8")
 
 M120, M20, COH, QWEN, DOTS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "cohere/north-mini-code:free",
                               "qwen/qwen3.8-27b", "dots-studio/dots-3-note-preview:free")
@@ -51,7 +52,7 @@ PANEL3 = [M120, COH, QWEN]
 PANEL5 = [M120, M20, COH, QWEN, DOTS]
 
 # Routing rule of td2/C-routing/README.md, internal-dashboard use: the first model per family.
-QUESTIONS = {q["id"]: q for q in json.loads((ROOT / "questions-td1.json").read_text())["questions"]}
+QUESTIONS = {q["id"]: q for q in json.loads((KIT / "questions-td1.json").read_text())["questions"]}
 
 
 def routed_model(case_id: str) -> str:
@@ -61,7 +62,7 @@ def routed_model(case_id: str) -> str:
     return M20                       # period, product list, age at the time of the order and their mixes
 
 
-with (ROOT / "traces-td1.csv").open(newline="", encoding="utf-8") as stream:
+with (KIT / "traces-td1.csv").open(newline="", encoding="utf-8") as stream:
     ATTEMPTS = [r for r in csv.DictReader(stream) if r["nature"] == "real"]
 LATEST = {}
 for row in ATTEMPTS:
@@ -124,9 +125,9 @@ def configuration(name, panel_text, threshold, per_case, limitations):
     if groq_rows and not GROQ_FREE_PLAN_EVIDENCED:
         spend = "N/A"
         spend_note = (f"real spend N/A: {len(groq_rows)} Groq attempts have no native cost and the Free plan is not "
-                      "yet evidenced in evidence/plans.md; OpenRouter attempts carry cost_native = 0")
+                      "yet evidenced in td1/evidence/plans.md; OpenRouter attempts carry cost_native = 0")
     else:
-        spend, spend_note = "0", "real spend 0: OpenRouter cost_native = 0 measured; Groq Free plan evidenced in evidence/plans.md"
+        spend, spend_note = "0", "real spend 0: OpenRouter cost_native = 0 measured; Groq Free plan evidenced in td1/evidence/plans.md"
     equivalent = f"{subtotal:.6f}" if complete else "N/A"
     coverage = (f"API equivalent complete ({len(known)}/{len(cost_rows)} attempts), "
                 f"{subtotal / 20:.8f} USD per question" if complete else

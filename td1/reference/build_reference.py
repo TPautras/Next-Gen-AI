@@ -3,8 +3,8 @@
 write reference-td1.csv. No model is involved: every query below was written by
 hand from the conventions of the protocol (section 1).
 
-    python3 reference/build_reference.py            # writes reference-td1.csv
-    python3 reference/independent_check.py          # recomputes every value from the CSV files
+    python3 td1/reference/build_reference.py            # writes reference-td1.csv
+    python3 td1/reference/independent_check.py          # recomputes every value from the CSV files
 
 Conventions applied:
 - period "from S to E": o.date >= S AND o.date < E (text comparison, same format);
@@ -89,7 +89,7 @@ def main() -> int:
             assert len(rows) == 1 and len(rows[0]) == 1, case_id
             value = int(rows[0][0])
             writer.writerow([case_id, sql, value, "", "",
-                             "reference/independent_check.py (Python on data/*.csv, datetime ages)"])
+                             "td1/reference/independent_check.py (Python on td1/data/*.csv, datetime ages)"])
             print(f"{case_id}  {value:>9}")
     print(f"written: {OUT}")
     return 0

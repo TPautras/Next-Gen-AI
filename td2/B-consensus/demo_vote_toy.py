@@ -14,7 +14,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("skeleton", ROOT / "skeleton-multi-llm-en.py")
+KIT = ROOT / "td1"   # données et code partagés du TD 1
+spec = importlib.util.spec_from_file_location("skeleton", KIT / "skeleton-multi-llm-en.py")
 skeleton = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = skeleton
 spec.loader.exec_module(skeleton)

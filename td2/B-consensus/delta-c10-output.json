@@ -1,6 +1,6 @@
 {
   "case_id": "C10",
-  "nature": "real queries from traces-td1.csv, executed on data/boutique.sqlite",
+  "nature": "real queries from traces-td1.csv, executed on td1/data/boutique.sqlite",
   "values_cents": {
     "reference": 558980,
     "groq:qwen/qwen3.8-27b": 119410,

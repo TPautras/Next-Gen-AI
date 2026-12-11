@@ -1,5 +1,5 @@
 -- Delta diagnostic for the wrong consensus on C10 (age at the time of the order).
--- Run on data/boutique.sqlite, read-only:
+-- Run on td1/data/boutique.sqlite, read-only:
 --   python3 td2/B-consensus/delta_c10.py   (no sqlite3 CLI needed)
 --
 -- ref    : the reference condition of reference-td1.csv (completed age = 25 on the order day)
