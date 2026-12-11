@@ -167,7 +167,13 @@ def quorum(panel, k, decisions_path=None):
     def per_case(case_id):
         decision = skeleton.Orchestrateur.vote_k_sur_n(None, [proposal(m, case_id) for m in panel], k)
         decisions.append((case_id, decision))
-        return panel, decision["value"] if decision["consensus"] else None, False
+        # An abstention only counts as an access failure if it happens because one of the
+        # panel's own members could not be reached (not_executed), not because members
+        # disagree while all of them answered (e.g. C10): same test as single(), generalised
+        # to "any panel member", since a quorum abstains as one decision, not one per member.
+        failed_access = not decision["consensus"] and any(
+            LATEST[(m, case_id)]["verdict"] in ("not_executed", "access_error") for m in panel)
+        return panel, decision["value"] if decision["consensus"] else None, failed_access
     per_case.decisions = decisions
     return per_case
 

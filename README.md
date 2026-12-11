@@ -109,7 +109,8 @@ python3 td1/skeleton-multi-llm-en.py --run --models openrouter:dots-studio/dots-
 ## Open blocks
 
 - The references have not yet been compared with the instructor's answer key.
-- The cost per question of the recommended configuration is N/A: north-mini-code has no documented paid route of the same model.
 - Batches C and E ran on the same OpenRouter account. The protocol asks for two distinct accounts.
+
+**Not open, decided by design:** the cost per question of the recommended configuration (`td3/decision.md`) stays N/A because north-mini-code has no documented paid route of the same model. Completing it would mean swapping a panel member or pricing a sixth model, both of which `td1/modeles-autorises.json` reserves for a separate, instructor-validated budget ("no sixth model in the selection"; "no new call required" for TD2/TD3). The known subtotal and its coverage are given instead.
 
 TD 3's hand-in explicitly asks for no video; `td3/demo/demo-one-question.sh` is kept only to answer, live at the table, where a given figure comes from.
