@@ -52,10 +52,11 @@ These are on the third slide and in `td3/decision.md`:
 - Simulator assumptions: availability, reset times, and a question family known before routing.
 - Cost assumptions: plain text, no cache, no tools, no discount, human review not costed.
 
-## Not done or open
+## Closed, by design: the recommended configuration's cost stays N/A
 
-- **Video:** the demonstration video is still to record, with `bash td3/demo/demo-one-question.sh`. Live mode makes one real call on C10; `--replay` uses no network and its output is labelled `replay`.
-- **Complete cost of the recommended configuration:** this needs a dated paid price for north-mini-code, or a priced model of another family in its place.
+Completing it would need a dated paid price for north-mini-code, or swapping it for a priced model of another family and measuring it. Neither is a gap left to fix: `td1/modeles-autorises.json` states "no sixth model in the selection; any additional experiment has a separate budget validated by the instructor" and, for TD2/TD3, "no new call required: vote and cost on the traces already kept." A swap or a sixth model is exactly such an additional experiment, so the N/A with its known subtotal (0.014999 USD on 29/43 attempts) is the final answer on the five kit models and the traces already collected, not a placeholder.
+
+TD 3's hand-in states "No video"; `td3/demo/demo-one-question.sh` is run live or replayed at the table to show where a figure (e.g. C10's SQL and verdict) comes from, not recorded as a deliverable.
 
 ## Contributions
 

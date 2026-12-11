@@ -6,6 +6,8 @@ Outputs:
 - td3/cost-calculation.csv          one row per attempt used by a configuration
 - td3/configuration-comparison.csv  one row per configuration
 - td2/A-quorum/vote-decisions-3of5.csv       the 3-of-5 vote on the five models
+- td3/templates/cost-calculation-en.csv, td3/templates/configuration-comparison-en.csv
+  the day's kit templates, filled with the same numbers under the kit's column names
 
 Rules (td1/kit/methode-cout-en.md):
 - API equivalent = (input x input price + output x output price) / 1e6, USD excl. tax;
@@ -142,7 +144,12 @@ def configuration(name, panel_text, threshold, per_case, limitations):
                "input_tokens_priced_attempts": sum(int(r["input_tokens"]) for r in known),
                "output_tokens_priced_attempts": sum(int(r["output_tokens"]) for r in known),
                "trace_file": "traces-td1.csv; td3/cost-calculation.csv",
-               "limitations": f"{coverage}; {spend_note}; {limitations}"}
+               "limitations": f"{coverage}; {spend_note}; {limitations}",
+               # kept out of the main table above so its columns do not change; used only for td3/templates/*
+               "costed_attempts": len(known), "known_subtotal_usd_ex_tax": f"{subtotal:.6f}",
+               "api_equivalent_per_question_usd_ex_tax": f"{subtotal / 20:.8f}" if complete else "N/A",
+               "actual_spend_evidence": spend_note, "limitations_only": limitations,
+               "price_date": PRICE_DATE if known else "", "price_source": PRICE_SOURCE if known else ""}
     return summary, cost_rows
 
 
@@ -160,7 +167,13 @@ def quorum(panel, k, decisions_path=None):
     def per_case(case_id):
         decision = skeleton.Orchestrateur.vote_k_sur_n(None, [proposal(m, case_id) for m in panel], k)
         decisions.append((case_id, decision))
-        return panel, decision["value"] if decision["consensus"] else None, False
+        # An abstention only counts as an access failure if it happens because one of the
+        # panel's own members could not be reached (not_executed), not because members
+        # disagree while all of them answered (e.g. C10): same test as single(), generalised
+        # to "any panel member", since a quorum abstains as one decision, not one per member.
+        failed_access = not decision["consensus"] and any(
+            LATEST[(m, case_id)]["verdict"] in ("not_executed", "access_error") for m in panel)
+        return panel, decision["value"] if decision["consensus"] else None, failed_access
     per_case.decisions = decisions
     return per_case
 
@@ -196,12 +209,41 @@ def main() -> int:
     ]
     summaries = [c[0] for c in configs]
     cost_rows = [r for c in configs for r in c[1]]
-    for path, rows in ((ROOT / "td3" / "configuration-comparison.csv", summaries),
-                       (ROOT / "td3" / "cost-calculation.csv", cost_rows)):
+    comparison_fields = ["configuration", "panel", "threshold", "case_ids", "nature", "questions_submitted",
+                         "correct", "incorrect", "abstentions", "access_failures", "attempts", "elapsed_seconds",
+                         "actual_spend_usd_ex_tax", "api_equivalent_usd_ex_tax", "known_usage_attempts",
+                         "input_tokens_priced_attempts", "output_tokens_priced_attempts", "trace_file", "limitations"]
+    for path, rows, fields in ((ROOT / "td3" / "configuration-comparison.csv", summaries, comparison_fields),
+                                (ROOT / "td3" / "cost-calculation.csv", cost_rows, list(cost_rows[0]))):
         with path.open("w", newline="", encoding="utf-8") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
             writer.writeheader()
-            writer.writerows(rows)
+            writer.writerows({k: r[k] for k in fields} for r in rows)
+
+    # Official day-of templates (td3/templates/*-en.csv), filled from the same summaries/cost_rows: same
+    # numbers as above, mapped onto the column names of the kit's blank templates.
+    template_comparison_fields = ["configuration", "panel", "threshold", "case_ids", "nature", "questions_submitted",
+                                  "correct", "incorrect", "abstentions", "access_failures", "attempts",
+                                  "known_usage_attempts", "costed_attempts", "input_tokens_priced_attempts",
+                                  "output_tokens_priced_attempts", "elapsed_seconds", "actual_spend_usd_ex_tax",
+                                  "actual_spend_evidence", "api_equivalent_usd_ex_tax", "known_subtotal_usd_ex_tax",
+                                  "api_equivalent_per_question_usd_ex_tax", "price_date", "price_source",
+                                  "trace_file", "limitations_only"]
+    template_header = ["configuration", "panel", "threshold", "case_ids", "nature", "questions_submitted", "correct",
+                       "incorrect", "abstentions", "access_failures", "attempts", "known_usage_attempts",
+                       "costed_attempts", "input_tokens", "output_tokens", "elapsed_seconds",
+                       "actual_spend_usd_ex_tax", "actual_spend_evidence", "api_equivalent_usd_ex_tax",
+                       "known_subtotal_usd_ex_tax", "api_equivalent_per_question_usd_ex_tax", "price_date",
+                       "price_source", "trace_file", "limitations"]
+    with (ROOT / "td3" / "templates" / "configuration-comparison-en.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(template_header)
+        for s in summaries:
+            writer.writerow([s[k] for k in template_comparison_fields])
+    with (ROOT / "td3" / "templates" / "cost-calculation-en.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(cost_rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(cost_rows)
     with (ROOT / "td2" / "A-quorum" / "vote-decisions-3of5.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["case_id", "nature", "panel_k_of_n", "decision", "value_cents", "votes", "agreeing_models",

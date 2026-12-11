@@ -6,7 +6,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 |---|---|
 | Sub-group | Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne--Welnovski, Arthur Belloc, Anne-Marie Faye, Lucas Gerzes |
 | Members | Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc, Anne-Marie Faye, Lucas Gerzes  (six members; protocol roles A to G shared, see `contributions.csv`) |
-| Pack version | 2026-10-18-students-1 (kit of 14 October 2026, models of `modeles-autorises.json` dated 2026-10-14) |
+| Pack version | 2026-10-18-students-1 at the time of the TD 1 batch (`td1/modeles-autorises.json`, `td1/kit/manifest-students.json`, models dated 2026-10-14). `td1/kit/` was later refreshed to 2026-11-18-students-5 (`td1/kit/manifest.json`); the five authorised models and the data are unchanged between the two, only wording and the TD 2/3 statements were updated. |
 | Database | `td1/data/boutique.sqlite`, SHA-256 `0077e235adc2ca647b484e3083c98a6d7cae3ef3655ce366a299caf13398fec2`, identical to `td1/data/manifest.json` (seed 20260925) |
 | Environment | Linux, Python 3.13.7, SQLite 3.50.4 (Python module), `requests` 2.34.2 for `check_access.py` only |
 | Batch | 2026-10-21, 100 cells and 104 attempts, nature `real`; one Groq account (A, B, D) and one OpenRouter account (C, E) |
@@ -81,9 +81,9 @@ This is the repository of one sub-group for the three lab sessions of the module
 | Vote (TD 2) | `Orchestrateur.vote_k_sur_n` in `td1/skeleton-multi-llm-en.py`; tests in `td2/A-quorum/voting-tests.csv`; decisions in `td2/A-quorum/vote-decisions.csv` (2-of-3) and `td2/A-quorum/vote-decisions-3of5.csv` |
 | Wrong consensus | `td2/B-consensus/README.md` (real case C10 and synthetic DEMO-VOTE) |
 | Routing rule and simulator | `td2/C-routing/README.md`, `td2/C-routing/routing-simulator-before.jsonl`, `td2/C-routing/routing-simulator-after.jsonl` |
-| Costs and decision (TD 3) | `td3/cost-calculation.csv`, `td3/configuration-comparison.csv`, `td3/decision.md` |
+| Costs and decision (TD 3) | `td3/cost-calculation.csv`, `td3/configuration-comparison.csv`, `td3/decision.md`, same figures under the kit's own column names in `td3/templates/*-en.csv` |
 | Three slides | `td3/slides/slides.html` (open in a browser, arrow keys) |
-| Demo for the video | `td3/demo/demo-one-question.sh` |
+| Demo for the table check | `td3/demo/demo-one-question.sh` (one live or replayed call, used to answer "where does this figure come from" at the table; TD 3 hand-in needs no video) |
 | Session reports | `reports/td1.md`, `reports/td2.md`, `reports/td3.md` |
 | TD 1 oral preparation (personal notes, in French) | `td1/oral/td1-oral.tex`, compiled to `td1/oral/td1-oral.pdf` |
 | Contributions | `contributions.csv` |
@@ -137,6 +137,8 @@ python3 td1/skeleton-multi-llm-en.py --run --models openrouter:dots-studio/dots-
 ## Open blocks
 
 - The references have not yet been compared with the instructor's answer key.
-- The demonstration video is not recorded yet (`td3/demo/demo-one-question.sh`).
-- The cost per question of the recommended configuration is N/A: north-mini-code has no documented paid route of the same model.
 - Batches C and E ran on the same OpenRouter account. The protocol asks for two distinct accounts.
+
+**Not open, decided by design:** the cost per question of the recommended configuration (`td3/decision.md`) stays N/A because north-mini-code has no documented paid route of the same model. Completing it would mean swapping a panel member or pricing a sixth model, both of which `td1/modeles-autorises.json` reserves for a separate, instructor-validated budget ("no sixth model in the selection"; "no new call required" for TD2/TD3). The known subtotal and its coverage are given instead.
+
+TD 3's hand-in explicitly asks for no video; `td3/demo/demo-one-question.sh` is kept only to answer, live at the table, where a given figure comes from.
