@@ -54,8 +54,9 @@ These are on the third slide and in `td3/decision.md`:
 
 ## Not done or open
 
-- **Video:** the demonstration video is still to record, with `bash td3/demo/demo-one-question.sh`. Live mode makes one real call on C10; `--replay` uses no network and its output is labelled `replay`.
 - **Complete cost of the recommended configuration:** this needs a dated paid price for north-mini-code, or a priced model of another family in its place.
+
+TD 3's hand-in states "No video"; `td3/demo/demo-one-question.sh` is run live or replayed at the table to show where a figure (e.g. C10's SQL and verdict) comes from, not recorded as a deliverable.
 
 ## Contributions
 

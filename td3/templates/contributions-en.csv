@@ -1,1 +1,16 @@
 member,work_item,file_and_location,cross_checked_by,date
+Thomas Pautras (Groq and OpenRouter accounts),batch A gpt-oss-120b (20 cells) [role A],td1/traces/traces-A.csv; td1/traces/state-A.jsonl,,2026-10-21
+Thomas Pautras (Groq and OpenRouter accounts),batch B gpt-oss-20b (20 cells) [role B],td1/traces/traces-B.csv; td1/traces/state-B.jsonl,,2026-10-21
+Thomas Pautras (Groq and OpenRouter accounts),batch C north-mini-code (20 cells) [role C],td1/traces/traces-C.csv; td1/traces/state-C.jsonl,,2026-10-21
+Thomas Pautras (Groq and OpenRouter accounts),batch D qwen3.8-27b (20 cells + 4 retries) [role D],td1/traces/traces-D.csv; td1/traces/state-D.jsonl,,2026-10-21
+Thomas Pautras (Groq and OpenRouter accounts),batch E dots-3-note (20 cells) [role E],td1/traces/traces-E.csv; td1/traces/state-E.jsonl,,2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",twenty reference queries [role F],td1/reference/build_reference.py; reference-td1.csv,td1/reference/independent_check.py (20/20 agree),2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",trace merge; comparison and five-model summaries; failure explanations [role G],td1/build_summaries.py; td1/explanations.json; td1/model-question-comparison-en.csv; td1/five-model-summary-en.csv,,2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",TD 2 vote and contract tests,skeleton-multi-llm-en.py Orchestrateur.vote_k_sur_n; td2/A-quorum/vote_tests.py,td2/A-quorum/voting-tests.csv (12/12 pass),2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",TD 2 wrong consensus C10,td2/B-consensus/README.md; td2/B-consensus/wrong_consensus_check.py,td2/B-consensus/wrong-consensus-check-output.json,2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",TD 2 routing rule and simulator,td2/C-routing/README.md; td2/C-routing/routage-adapte.py,,2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",TD 3 costs and configuration table,td3/configurations.py; td3/cost-calculation.csv; td3/configuration-comparison.csv,,2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",TD 3 decision and slides,td3/decision.md; td3/slides/slides.html,,2026-10-21
+"Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",demo script and README,td3/demo/demo-one-question.sh; README.md,,2026-10-21
+Azel Ouabdesselam,TD 3 day-of kit templates added (blank),td3/templates/configuration-comparison-en.csv; td3/templates/cost-calculation-en.csv; td3/templates/contributions-en.csv,,2026-12-11
+Thomas Pautras,TD 3 day-of kit templates filled from td3/configurations.py output,td3/configurations.py; td3/templates/*-en.csv,,2026-12-11
