@@ -30,6 +30,32 @@ This is the repository of one sub-group for the three lab sessions of the module
 │   ├── traces/             raw traces per operator (A to E), batch log
 │   ├── reference/          reference builder and independent check
 │   ├── evidence/           access check, plans
+│   ├── oral/               TD 1 oral preparation (LaTeX source and PDF)
+│   ├── kit/                original kit: statements, guides, cost method, course/
+│   ├── skeleton-multi-llm-en.py, sandbox_sqlite.py, check_access.py, verify-data.py
+│   └── traces-td1.csv/.jsonl, reference-td1.csv, questions-td1.json, ...
+├── td2/
+│   ├── README.md
+│   ├── A-quorum/           vote, tests, review-1.md, review-2.md, atelier-vote.py
+│   ├── B-consensus/        wrong consensus (C10), review-1.md, review-2.md
+│   └── C-routing/          routing rule and simulator, review-1.md, review-2.md
+├── td3/                    README, cost worksheet, decision, slides/, demo/
+└── reports/                td1.md, td2.md, td3.md
+```
+
+## Repository layout
+
+```
+.
+├── README.md
+├── contributions.csv
+├── td1/                    TD 1 and the shared base of the whole project
+│   ├── README.md
+│   ├── data/               boutique.sqlite, CSV files, manifest.json
+│   ├── traces/             raw traces per operator (A to E), batch log
+│   ├── reference/          reference builder and independent check
+│   ├── evidence/           access check, plans
+│   ├── oral/               TD 1 oral preparation (LaTeX source and PDF)
 │   ├── kit/                original kit: statements, guides, cost method, course/
 │   ├── skeleton-multi-llm-en.py, sandbox_sqlite.py, check_access.py, verify-data.py
 │   └── traces-td1.csv/.jsonl, reference-td1.csv, questions-td1.json, ...
@@ -59,6 +85,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 | Three slides | `td3/slides/slides.html` (open in a browser, arrow keys) |
 | Demo for the table check | `td3/demo/demo-one-question.sh` (one live or replayed call, used to answer "where does this figure come from" at the table; TD 3 hand-in needs no video) |
 | Session reports | `reports/td1.md`, `reports/td2.md`, `reports/td3.md` |
+| TD 1 oral preparation (personal notes, in French) | `td1/oral/td1-oral.tex`, compiled to `td1/oral/td1-oral.pdf` |
 | Contributions | `contributions.csv` |
 
 ## Replay from a fresh clone
@@ -81,6 +108,7 @@ python3 td2/C-routing/atelier-routage.py                   # simulator, supplied
 python3 td2/C-routing/routage-adapte.py                # simulator, our rule
 python3 td3/configurations.py                # cost worksheet, configuration table, 3-of-5 decisions
 bash td3/demo/demo-one-question.sh --replay      # demo without network (nature replay)
+latexmk -pdf -cd td1/oral/td1-oral.tex          # TD 1 oral preparation document (needs a LaTeX distribution)
 ```
 
 The two network commands need keys:
