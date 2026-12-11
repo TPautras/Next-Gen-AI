@@ -85,7 +85,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 | Three slides | `td3/slides/slides.html` (open in a browser, arrow keys) |
 | Demo for the video | `td3/demo/demo-one-question.sh` |
 | Session reports | `reports/td1.md`, `reports/td2.md`, `reports/td3.md` |
-| TD 1 oral preparation | `td1/oral/td1-oral.tex`, compiled to `td1/oral/td1-oral.pdf` |
+| TD 1 oral preparation (personal notes, in French) | `td1/oral/td1-oral.tex`, compiled to `td1/oral/td1-oral.pdf` |
 | Contributions | `contributions.csv` |
 
 ## Replay from a fresh clone

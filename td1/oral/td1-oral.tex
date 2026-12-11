@@ -2,6 +2,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
 \usepackage{lmodern}
 \usepackage{microtype}
 \emergencystretch=2em
@@ -12,7 +13,7 @@
 \usepackage{enumitem}
 \usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,babel}
 \usepackage[most]{tcolorbox}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
@@ -39,122 +40,124 @@
 }
 \lstset{style=sql}
 
-\newtcolorbox{keybox}[1][Key message]{colback=accent!6,colframe=accent,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
-\newtcolorbox{prodbox}[1][In production]{colback=okgreen!6,colframe=okgreen,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
-\newtcolorbox{warnbox}[1][Be careful]{colback=warn!8,colframe=warn,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{keybox}[1][Message clé]{colback=accent!6,colframe=accent,fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{prodbox}[1][En production]{colback=okgreen!6,colframe=okgreen,fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{warnbox}[1][Attention]{colback=warn!8,colframe=warn,fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
 
 \newcommand{\file}[1]{\texttt{\small #1}}
 
-\title{\color{accent}\textbf{TD 1: comparing five free LLMs on the same twenty questions}\\[4pt]
-\large Oral preparation: goal, what we did, consequences, production view}
-\author{Next-Generation AI: trustworthy generative AI (ESILV)}
-\date{Batch of 21 October 2026}
+\title{\color{accent}\textbf{TD 1 : comparer cinq LLM gratuits sur les mêmes vingt questions}\\[4pt]
+\large Notes perso pour l'oral : but, ce qu'on a fait, conséquences, vision production}
+\author{Next-Generation AI : trustworthy generative AI (ESILV)}
+\date{Batch du 21 octobre 2026}
 
 \begin{document}
 \maketitle
 
-\begin{keybox}[The TD in three sentences]
-An assistant turns a revenue question into an SQL query, and the query into an amount.
-We sent the \emph{same} prompt to five free models on twenty questions, ran each returned query in a read-only sandbox, and compared the value with a reference that we computed ourselves without any model.
-Result: the best model is 20/20, the others between 13/20 and 17/20, and \textbf{every failure involves an age filter}; we also found two models that agree on the same wrong value.
+\begin{keybox}[Le TD en trois phrases]
+Un assistant transforme une question de chiffre d'affaires en requête SQL, puis la requête en montant.
+On a envoyé le \emph{même} prompt à cinq modèles gratuits sur vingt questions, exécuté chaque requête renvoyée dans une sandbox read-only, et comparé la valeur à une référence qu'on a calculée nous-mêmes, sans aucun modèle.
+Résultat : le meilleur modèle fait 20/20, les autres entre 13/20 et 17/20, \textbf{tous les échecs touchent un filtre d'âge}, et deux modèles tombent d'accord sur la même valeur fausse.
 \end{keybox}
 
 \tableofcontents
 \newpage
 
 %=====================================================================
-\section{Why this TD exists (the goal)}
+\section{Pourquoi ce TD existe (le but)}
 %=====================================================================
 
-\subsection{The problem}
+\subsection{Le problème}
 
-The lecture starts from one observation: \textbf{a wrong figure looks like a right one}.
-A model output is a draw from a probability distribution over the next token.
-If you ask the same small model the same revenue question five times without the data, you get five different numbers, all written with the same confidence.
-A numerical answer therefore needs a check, and the check must not come from a model.
+Le cours part d'un constat : \textbf{un chiffre faux ressemble à un chiffre juste}.
+La sortie d'un modèle est un tirage dans une distribution de probabilité sur le token suivant.
+Si on pose cinq fois la même question de CA à un petit modèle sans lui donner les données, on obtient cinq nombres différents, tous écrits avec la même assurance.
+Une réponse numérique doit donc être vérifiée, et la vérification ne doit pas venir d'un modèle.
 
-The module is built around two decisions that a company must take when it uses LLMs:
+Le module tourne autour de deux décisions qu'une entreprise doit prendre quand elle utilise des LLM :
 \begin{enumerate}
-  \item \textbf{Routing:} for each request, choose the cheapest model that is still good enough for its difficulty, and write this choice as a rule that runs automatically.
-  \item \textbf{Cross-checking (k-of-n quorum):} when the answer carries consequences, ask several models and keep a value only if at least $k$ of them return it; otherwise abstain.
+  \item \textbf{Routing} : pour chaque requête, choisir le modèle le moins cher qui reste à la hauteur de sa difficulté, et écrire ce choix sous forme de \emph{routing rule} qui s'applique automatiquement.
+  \item \textbf{Cross-checking (k-of-n quorum)} : quand la réponse a des conséquences, interroger plusieurs modèles et ne garder une valeur que si au moins $k$ d'entre eux la renvoient ; sinon \emph{abstention}.
 \end{enumerate}
-Both decisions need \emph{evidence}: which model fails, on which kind of question, for what cause, at what price.
-\textbf{TD 1 produces this evidence.} TD 2 builds the vote on it, TD 3 the cost comparison and the final decision.
+Ces deux décisions ont besoin de \emph{preuves} : quel modèle échoue, sur quel type de question, pour quelle cause, à quel prix.
+\textbf{Le TD 1 produit ces preuves.} Le TD 2 construit le vote dessus, le TD 3 la comparaison de coûts et la décision finale.
 
-\subsection{Learning goals of TD 1}
+\subsection{Objectifs pédagogiques du TD 1}
 
 \begin{itemize}
-  \item Send an \textbf{identical prompt} to several models, so that a gap between two models is caused by the model and not by the wording.
-  \item Run a model's SQL in a \textbf{read-only sandbox} and give a verdict by comparing the value to an independent reference.
-  \item \textbf{Read a trace}: separate a broken convention, an invalid SQL, a truncated output and a refused access.
-  \item Place each model in a \textbf{portfolio}: public index, price per million tokens, access route.
+  \item Envoyer un \textbf{prompt identique} à plusieurs modèles, pour qu'un écart entre deux modèles vienne du modèle et pas de la formulation.
+  \item Exécuter le SQL d'un modèle dans une \textbf{sandbox read-only} et donner un verdict en comparant la valeur à une référence indépendante.
+  \item \textbf{Lire une trace} : distinguer une convention cassée, un SQL invalide, une sortie tronquée et un accès refusé.
+  \item Placer chaque modèle dans un \textbf{portfolio} : public index, prix par million de tokens, route d'accès.
 \end{itemize}
 
 %=====================================================================
-\section{The setting}
+\section{Le cadre}
 %=====================================================================
 
-\subsection{Database and questions}
+\subsection{Base de données et questions}
 
 \begin{itemize}
-  \item \file{td1/data/boutique.sqlite}: a small shop with three tables, \texttt{product} (5 products, price in euro cents excl.\ VAT), \texttt{customers} (59, with \texttt{birth\_date}), \texttt{orders} (221 orders, 397 order lines). Its SHA-256 is checked against \file{td1/data/manifest.json} (seed 20260925), so every sub-group works on exactly the same file.
-  \item Revenue excl.\ VAT $= \sum \text{quantity\_product} \times \text{price}$, an integer number of cents.
-  \item Twenty questions (\file{td1/questions-td1.json}) in three families and their combinations:
+  \item \file{td1/data/boutique.sqlite} : une petite boutique avec trois tables, \texttt{product} (5 produits, prix en centimes HT), \texttt{customers} (59, avec \texttt{birth\_date}), \texttt{orders} (221 commandes, 397 lignes). Son SHA-256 est vérifié contre \file{td1/data/manifest.json} (seed 20260925) : tous les sous-groupes travaillent sur exactement le même fichier.
+  \item CA HT $= \sum \text{quantity\_product} \times \text{price}$, un nombre entier de centimes.
+  \item Vingt questions (\file{td1/questions-td1.json}) en trois familles et leurs combinaisons :
 \end{itemize}
 
 \begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lll}
 \toprule
-Family & Questions & Example \\
+Famille & Questions & Exemple \\
 \midrule
-Period only & C01, C04--C07, C20 & orders from 2026-03-01 to 2026-06-01 \\
-Product list & C03, C12--C14 & products a, b and c only \\
-Age on a reference date & C02, C08, C09, C11 & customers exactly 25 on 2026-09-25 \\
-Age at the time of the order & C10 & customers who were 25 when they ordered \\
-Combined & C15--C19 & period + age + product \\
+Période seule & C01, C04--C07, C20 & commandes du 2026-03-01 au 2026-06-01 \\
+Liste de produits & C03, C12--C14 & produits a, b et c uniquement \\
+Âge à une date de référence & C02, C08, C09, C11 & clients de 25 ans pile le 2026-09-25 \\
+Âge au moment de la commande & C10 & clients de 25 ans à la commande \\
+Combinées & C15--C19 & période + âge + produit \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{The conventions (they define the meaning of a question)}
+\subsection{Les conventions (elles fixent le sens d'une question)}
 
 \begin{itemize}
-  \item \textbf{Period} ``from S to E'' is closed on the left, open on the right: \texttt{date >= S AND date < E}.
-  \item \textbf{Completed age} on day $D$ for a birth date $B$: the number of full years. ``Exactly 25'' means the 25th anniversary is on or before $D$ and the 26th is after $D$. It is computed from month and day, \emph{never from the year difference alone}.
-  \item \textbf{Amount} in cents excl.\ VAT; \texttt{0} (not \texttt{NULL}) when nothing matches, hence \texttt{COALESCE}.
-  \item One row, one column named \texttt{revenue\_cents}.
+  \item \textbf{Période} \og de S à E \fg{} : fermée à gauche, ouverte à droite : \texttt{date >= S AND date < E}.
+  \item \textbf{Âge révolu} au jour $D$ pour une date de naissance $B$ : le nombre d'années complètes. \og Exactement 25 ans \fg{} veut dire que le 25\textsuperscript{e} anniversaire est le jour $D$ ou avant, et que le 26\textsuperscript{e} est après $D$. Calculé avec le mois et le jour, \emph{jamais avec la seule différence d'années}.
+  \item \textbf{Montant} en centimes HT ; \texttt{0} (pas \texttt{NULL}) quand rien ne correspond, d'où le \texttt{COALESCE}.
+  \item Une ligne, une colonne nommée \texttt{revenue\_cents}.
 \end{itemize}
 
-The age formula we used in SQL:
+La formule d'âge qu'on a utilisée en SQL :
 \[
-\text{age}(B, D) = \text{year}(D) - \text{year}(B) - \big[\,\text{mm-dd}(D) < \text{mm-dd}(B)\,\big]
+\text{âge}(B, D) = \text{année}(D) - \text{année}(B) - \big[\,\text{mm-jj}(D) < \text{mm-jj}(B)\,\big]
 \]
-The bracket is 1 if the birthday has not yet come in year $D$, 0 otherwise.
-So a customer is 25 in \textbf{two} situations: year difference 25 and birthday passed, \emph{or} year difference 26 and birthday not yet reached.
-This detail explains almost all failures of the batch.
+Le crochet vaut 1 si l'anniversaire n'est pas encore passé dans l'année de $D$, 0 sinon.
+Donc un client a 25 ans dans \textbf{deux} cas : différence d'années 25 et anniversaire passé, \emph{ou} différence d'années 26 et anniversaire pas encore atteint.
+Ce détail explique presque tous les échecs du batch.
 
-\subsection{The five models (selection of 14 October 2026)}
+\subsection{Les cinq modèles (sélection du 14 octobre 2026)}
 
 \begin{center}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llll}
 \toprule
-Operator & Provider & Exact identifier & Parameters \\
+Opérateur & Provider & Identifiant exact & Paramètres \\
 \midrule
 A & Groq & \texttt{openai/gpt-oss-120b} & reasoning\_effort low, 1024 tokens \\
 B & Groq & \texttt{openai/gpt-oss-20b} & reasoning\_effort low, 1024 tokens \\
-C & OpenRouter & \texttt{cohere/north-mini-code:free} & reasoning disabled, 1024 tokens \\
+C & OpenRouter & \texttt{cohere/north-mini-code:free} & reasoning désactivé, 1024 tokens \\
 D & Groq & \texttt{qwen/qwen3.8-27b} & reasoning\_effort none, 1000 tokens \\
-E & OpenRouter & \texttt{dots-studio/dots-3-note-preview:free} & reasoning disabled, 1024 tokens \\
+E & OpenRouter & \texttt{dots-studio/dots-3-note-preview:free} & reasoning désactivé, 1024 tokens \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-All are free: Groq Free plan (no payment method), OpenRouter \texttt{:free} routes with the maximum price set to zero (\texttt{provider.max\_price}). The base batch is \textbf{100 cells} (20 questions $\times$ 5 models): 60 Groq and 40 OpenRouter first attempts.
+Tout est gratuit : Groq Free plan (aucun moyen de paiement), routes OpenRouter \texttt{:free} avec le prix maximum fixé à zéro (\texttt{provider.max\_price}). Le batch de base fait \textbf{100 cellules} (20 questions $\times$ 5 modèles) : 60 premiers appels Groq et 40 OpenRouter.
 
 %=====================================================================
-\section{The pipeline}
+\section{Le pipeline}
 %=====================================================================
 
 \begin{center}
@@ -163,51 +166,51 @@ All are free: Groq Free plan (no payment method), OpenRouter \texttt{:free} rout
   ref/.style={draw=okgreen, fill=okgreen!8, rounded corners=2pt, minimum height=1.1cm, text width=2.5cm, align=center, font=\small},
   arr/.style={-{Stealth[length=2.2mm]}, thick, color=ink}
 ]
-\node[box] (q) at (0,0)    {Question\\(C01 to C20)};
-\node[box] (p) at (4.2,0)  {Common prompt:\\schema + conventions};
-\node[box] (m) at (8.4,0)  {LLM\\(one of five)};
-\node[box] (x) at (12.6,0) {Extract SQL\\(one SELECT)};
-\node[box] (s) at (12.6,-2.2) {Read-only\\sandbox};
-\node[box] (v) at (8.4,-2.2)  {Verdict:\\value = reference?};
-\node[box] (t) at (4.2,-2.2)  {Trace line\\(CSV + JSONL)};
-\node[ref] (r) at (8.4,-4.2)  {Reference\\(SQL + Python\\check)};
+\node[box] (q) at (0,0)    {Question\\(C01 à C20)};
+\node[box] (p) at (4.2,0)  {Prompt commun\\schéma + conventions};
+\node[box] (m) at (8.4,0)  {LLM\\(un des cinq)};
+\node[box] (x) at (12.6,0) {Extraction SQL\\(un SELECT)};
+\node[box] (s) at (12.6,-2.2) {Sandbox\\read-only};
+\node[box] (v) at (8.4,-2.2)  {Verdict\\valeur = référence ?};
+\node[box] (t) at (4.2,-2.2)  {Ligne de trace\\(CSV + JSONL)};
+\node[ref] (r) at (8.4,-4.2)  {Référence\\(SQL + check\\Python)};
 \draw[arr] (q) -- (p);
 \draw[arr] (p) -- node[above,font=\scriptsize]{SHA-256} (m);
 \draw[arr] (m) -- (x);
 \draw[arr] (x) -- (s);
-\draw[arr] (s) -- node[above,font=\scriptsize]{value} (v);
+\draw[arr] (s) -- node[above,font=\scriptsize]{valeur} (v);
 \draw[arr] (v) -- (t);
 \draw[arr, color=okgreen] (r) -- (v);
 \end{tikzpicture}
 \end{center}
 
-The code is the kit skeleton \file{td1/skeleton-multi-llm-en.py} with its sandbox \file{td1/sandbox\_sqlite.py}.
-For each (model, question) \emph{cell}:
+Le code : le skeleton du kit (\file{td1/skeleton-multi-llm-en.py}) et sa sandbox (\file{td1/sandbox\_sqlite.py}).
+Pour chaque \emph{cellule} (modèle, question) :
 \begin{enumerate}
-  \item Build the prompt: fixed system message + user template with the schema, the binding conventions and the question (\file{td1/prompts-en.md}).
-  \item Call the model (temperature 0, capped output, 45\,s timeout).
-  \item Extract the SQL (remove the reasoning blocks and the optional Markdown fence; keep the whole text, so a forbidden second statement is still visible to the sandbox).
-  \item Run it in the sandbox, check the shape (1 row $\times$ 1 column \texttt{revenue\_cents}).
-  \item Compare the value with the reference by strict equality; verdict \texttt{correct}, \texttt{incorrect}, \texttt{sql\_invalid}, \texttt{sql\_rejected}, \texttt{access\_error} \linebreak[3]or \texttt{not\_executed}.
-  \item Write one trace line \emph{for every HTTP attempt}, before any retry.
+  \item Construire le prompt : system message fixe + user template avec le schéma, les conventions obligatoires et la question (\file{td1/prompts-en.md}).
+  \item Appeler le modèle (température 0, sortie plafonnée, timeout 45\,s).
+  \item Extraire le SQL (on enlève les blocs de reasoning et le fence Markdown optionnel ; on garde tout le texte, pour qu'une deuxième requête interdite reste visible par la sandbox).
+  \item L'exécuter dans la sandbox, vérifier la forme (1 ligne $\times$ 1 colonne \texttt{revenue\_cents}).
+  \item Comparer la valeur à la référence par égalité stricte ; verdict \texttt{correct}, \texttt{incorrect}, \texttt{sql\_invalid}, \texttt{sql\_rejected}, \texttt{access\_error} \linebreak[3]ou \texttt{not\_executed}.
+  \item Écrire une ligne de trace \emph{pour chaque tentative HTTP}, avant tout retry.
 \end{enumerate}
 
 %=====================================================================
-\section{What we did, step by step}
+\section{Ce qu'on a fait, étape par étape}
 %=====================================================================
 
-\subsection{Step 1: the reference (R1)}
+\subsection{Étape 1 : la référence (R1)}
 
-\textbf{Why:} without an independent reference, we can only say that models disagree, not which one is right. Rule of the TD: \emph{an LLM amount never supplies the reference}.
+\textbf{Pourquoi :} sans référence indépendante, on peut seulement dire que les modèles ne sont pas d'accord, pas lequel a raison. Règle du TD : \emph{un montant donné par un LLM ne sert jamais de référence}.
 
-\textbf{How:}
+\textbf{Comment :}
 \begin{itemize}
-  \item \file{td1/reference/build\_reference.py} runs twenty hand-written SQL queries on the database opened read-only and writes \file{td1/reference-td1.csv}.
-  \item \file{td1/reference/independent\_check.py} recomputes the twenty values \textbf{in Python, from the CSV files}, with real dates: a customer is 25 on $D$ when $\text{anniv}_{25} \le D < \text{anniv}_{26}$. It shares no code with the SQL. Result: \textbf{20/20 agree}.
-  \item Two values are 0 on purpose (C06: no order in 2025; C14: no order after 2026-09-20). They test the \texttt{COALESCE} convention.
+  \item \file{td1/reference/build\_reference.py} exécute vingt requêtes SQL écrites à la main sur la base ouverte en read-only et écrit \file{td1/reference-td1.csv}.
+  \item \file{td1/reference/independent\_check.py} recalcule les vingt valeurs \textbf{en Python, à partir des fichiers CSV}, avec de vraies dates : un client a 25 ans le jour $D$ quand $\text{anniv}_{25} \le D < \text{anniv}_{26}$. Aucun code partagé avec le SQL. Résultat : \textbf{20/20 identiques}.
+  \item Deux valeurs valent 0 exprès (C06 : aucune commande en 2025 ; C14 : aucune commande après le 2026-09-20). Elles testent la convention du \texttt{COALESCE}.
 \end{itemize}
 
-Example, reference of C10 (age at the time of the order), value 558\,980 cents:
+Exemple, référence de C10 (âge au moment de la commande), valeur 558\,980 centimes :
 \begin{lstlisting}
 SELECT COALESCE(SUM(o.quantity_product * p.price), 0) AS revenue_cents
 FROM orders o JOIN product p ON p.product_id = o.product_id
@@ -217,285 +220,285 @@ WHERE (CAST(strftime('%Y', substr(o.date,1,10)) AS INTEGER)
      - (strftime('%m-%d', substr(o.date,1,10)) < strftime('%m-%d', c.birth_date))) = 25
 \end{lstlisting}
 
-\begin{warnbox}[Honest limits of the reference]
-No birth date is a 29 February, so the leap-day case is never tested.
-The comparison with the instructor's answer key was still open when the report was written.
+\begin{warnbox}[Limites de la référence, à assumer]
+Aucune date de naissance n'est un 29 février, donc le cas de l'année bissextile n'est jamais testé.
+La comparaison avec le corrigé de l'enseignant était encore à faire au moment du rapport.
 \end{warnbox}
 
-\subsection{Step 2: the batch of 100 cells}
+\subsection{Étape 2 : le batch de 100 cellules}
 
-Batch rules, the same for every sub-group (they make the measurement fair and protect the free quotas):
+Les règles du batch, les mêmes pour tous les sous-groupes (elles rendent la mesure équitable et protègent les quotas gratuits) :
 \begin{itemize}
-  \item \textbf{One request in flight} per sub-group, \textbf{at least 3\,s} between two requests.
-  \item \textbf{Temperature 0}, output capped at 1024 tokens (reasoning included), \textbf{45\,s timeout}.
-  \item \textbf{At most one retry per cell}, only for temporary errors: HTTP 429 with a \texttt{Retry-After} $\le$ 60\,s, timeout, 5xx. Access errors (400--404, 422) are recorded and never retried.
-  \item A \textbf{state file} (\texttt{--state state-X.jsonl}) keeps every attempt. On resume, a verified cell is skipped and a cell already at two attempts is not called again. So re-running the command costs nothing.
-  \item \textbf{Prompt fingerprint}: \texttt{prompt\_sha256} $=$ SHA-256 of system message + user message. It is identical on every line of a question, whatever the model. A changed prompt or reference means a \emph{new experiment} with new \texttt{--state} and \texttt{--out} files.
-  \item \textbf{Nature} of each line: \texttt{real}, \texttt{replay} or \texttt{simulated}. They are never mixed in a count. All 104 lines of our batch are \texttt{real}.
+  \item \textbf{Une seule requête en vol} par sous-groupe, \textbf{au moins 3\,s} entre deux requêtes.
+  \item \textbf{Température 0}, sortie plafonnée à 1024 tokens (reasoning inclus), \textbf{timeout 45\,s}.
+  \item \textbf{Au plus un retry par cellule}, seulement pour les erreurs temporaires : HTTP 429 avec un \texttt{Retry-After} $\le$ 60\,s, timeout, 5xx. Les erreurs d'accès (400--404, 422) sont enregistrées et jamais relancées.
+  \item Un \textbf{state file} (\texttt{--state state-X.jsonl}) garde chaque tentative. À la reprise, une cellule vérifiée est sautée et une cellule déjà à deux tentatives n'est plus appelée. Relancer la commande ne coûte donc rien.
+  \item \textbf{Prompt fingerprint} : \texttt{prompt\_sha256} $=$ SHA-256 du system message + user message. Il est identique sur toutes les lignes d'une question, quel que soit le modèle. Un prompt ou une référence qui change, c'est une \emph{nouvelle expérience}, avec de nouveaux fichiers \texttt{--state} et \texttt{--out}.
+  \item \textbf{Nature} de chaque ligne : \texttt{real}, \texttt{replay} ou \texttt{simulated}. Jamais mélangées dans un comptage. Les 104 lignes de notre batch sont \texttt{real}.
 \end{itemize}
 
-Each operator ran one model, for example:
+Chaque opérateur a lancé un modèle, par exemple :
 \begin{lstlisting}[language=bash,morekeywords={}]
 python3 td1/skeleton-multi-llm-en.py --run --models groq:openai/gpt-oss-120b \
     --state td1/traces/state-A.jsonl --out td1/traces/traces-A.csv
 \end{lstlisting}
 
-Outcome: \textbf{100 cells, 104 attempts}. The 4 extra attempts are retries on Qwen after HTTP 429. Everything is merged in \file{td1/traces-td1.csv} and \file{.jsonl} by \file{td1/build\_summaries.py}.
+Bilan : \textbf{100 cellules, 104 tentatives}. Les 4 tentatives en plus sont des retries sur Qwen après des HTTP 429. Tout est fusionné dans \file{td1/traces-td1.csv} et \file{.jsonl} par \file{td1/build\_summaries.py}.
 
-\subsection{Step 3: reading the traces and the summaries}
+\subsection{Étape 3 : lire les traces et remplir les synthèses}
 
 \begin{itemize}
-  \item \file{td1/model-question-comparison-en.csv}: one final row per (model, question), taken from the last attempt, with an \texttt{explanation} of each failure read from the SQL or the HTTP status.
-  \item \file{td1/pivot-models-x-questions.md}: the models $\times$ questions matrix, a \emph{view} generated from the CSV, not a second manual entry.
-  \item \file{td1/five-model-summary-en.csv}: per model, public index, paid price of the same model, access used, results by family, limits.
+  \item \file{td1/model-question-comparison-en.csv} : une ligne finale par (modèle, question), prise sur la dernière tentative, avec une \texttt{explanation} de chaque échec, lue dans le SQL ou le statut HTTP.
+  \item \file{td1/pivot-models-x-questions.md} : la matrice modèles $\times$ questions, une \emph{vue} générée depuis le CSV, pas une deuxième saisie à la main.
+  \item \file{td1/five-model-summary-en.csv} : par modèle, public index, prix payant du même modèle, accès utilisé, résultats par famille, limites.
 \end{itemize}
 
 %=====================================================================
-\section{Results}
+\section{Résultats}
 %=====================================================================
 
-\subsection{Score per model (nature real, last attempt per cell)}
+\subsection{Score par modèle (nature real, dernière tentative par cellule)}
 
 \begin{center}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccccl}
 \toprule
-Model & Correct & Wrong & Unfinished & Median latency & Failing cells \\
+Modèle & Correct & Faux & Non fini & Latence médiane & Cellules en échec \\
 \midrule
-gpt-oss-120b (Groq)      & \textbf{20/20} & 0 & 0 & 831 ms  & none \\
+gpt-oss-120b (Groq)      & \textbf{20/20} & 0 & 0 & 831 ms  & aucune \\
 gpt-oss-20b (Groq)       & 17/20 & 3 & 0 & 589 ms  & C02, C08, C11 \\
-qwen3.8-27b (Groq)       & 16/20 & 3 & 1 & 401 ms  & C10, C15, C19; C17 (429) \\
+qwen3.8-27b (Groq)       & 16/20 & 3 & 1 & 401 ms  & C10, C15, C19 ; C17 (429) \\
 north-mini-code (OR)     & 14/20 & 6 & 0 & 2062 ms & C02, C08--C11, C17 \\
 dots-3-note (OR)         & 13/20 & 7 & 0 & 2978 ms & C02, C08, C10, C15--C18 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\begin{keybox}[The main observation]
-All five models are correct on the ten questions with only a period and/or product filter.
-\textbf{Every failure involves an age filter.}
-The difficulty is not SQL syntax; it is a business convention (completed age) that the models translate badly.
+\begin{keybox}[L'observation principale]
+Les cinq modèles sont corrects sur les dix questions qui n'ont qu'un filtre de période et/ou de produit.
+\textbf{Tous les échecs touchent un filtre d'âge.}
+La difficulté n'est pas la syntaxe SQL ; c'est une convention métier (l'âge révolu) que les modèles traduisent mal.
 \end{keybox}
 
-\subsection{Causes of failure, read from the returned SQL}
+\subsection{Causes des échecs, lues dans le SQL renvoyé}
 
 \begin{enumerate}
-  \item \textbf{Age with only one branch.} \texttt{year difference = 25 AND birthday passed} forgets the customers with year difference 26 whose birthday is still ahead. Dots on C08, C10, C15--C18; Qwen on C10.
-  \item \textbf{Birth-year window instead of an age.} gpt-oss-20b on C02:
+  \item \textbf{Âge avec une seule branche.} \texttt{différence d'années = 25 AND anniversaire passé} oublie les clients avec une différence de 26 dont l'anniversaire n'est pas encore passé. Dots sur C08, C10, C15--C18 ; Qwen sur C10.
+  \item \textbf{Fenêtre d'année de naissance au lieu d'un âge.} gpt-oss-20b sur C02 :
 \begin{lstlisting}
 WHERE c.birth_date >= '2001-01-01' AND c.birth_date <= '2001-09-25'
 \end{lstlisting}
-  This keeps only people born in 2001 before 25 September, so it misses those born from 26 September 2000. Value 321\,340 instead of 590\,320.
-  \item \textbf{SQLite type errors.} Qwen on C19 compares \texttt{strftime('\%Y', ...)} (a year, \texttt{'2026'}) with \texttt{'2026-09-25'} as text: always true, so the age filter disappears (83\,580 instead of 1\,990). North on C10 casts a full date to integer, which stops at the first \texttt{-} and keeps only the year.
-  \item \textbf{Contradictory or invented filters.} Qwen on C15: \texttt{mm-dd <= '09-25' AND mm-dd > '09-25'}, nothing matches, returns 0. North on C11 adds an order period the question does not ask for.
-  \item \textbf{Access failure, not a wrong answer.} Qwen on C17: two HTTP 429, no SQL received, so no value to judge. The cell is \texttt{not\_executed}, never \texttt{incorrect}.
+  Ça ne garde que les gens nés en 2001 avant le 25 septembre, et ça rate ceux nés à partir du 26 septembre 2000. Valeur 321\,340 au lieu de 590\,320.
+  \item \textbf{Erreurs de type SQLite.} Qwen sur C19 compare \texttt{strftime('\%Y', ...)} (une année, \texttt{'2026'}) avec \texttt{'2026-09-25'} en texte : toujours vrai, donc le filtre d'âge disparaît (83\,580 au lieu de 1\,990). North sur C10 caste une date complète en entier, ce qui s'arrête au premier \texttt{-} et ne garde que l'année.
+  \item \textbf{Filtres contradictoires ou inventés.} Qwen sur C15 : \texttt{mm-dd <= '09-25' AND mm-dd > '09-25'}, rien ne passe, renvoie 0. North sur C11 ajoute une période de commande que la question ne demande pas.
+  \item \textbf{Échec d'accès, pas une mauvaise réponse.} Qwen sur C17 : deux HTTP 429, aucun SQL reçu, donc aucune valeur à juger. La cellule est \texttt{not\_executed}, jamais \texttt{incorrect}.
 \end{enumerate}
 
-\subsection{Selected trace for R2/R3: \texttt{groq:qwen/qwen3.8-27b:C17}}
+\subsection{Trace choisie pour R2/R3 : \texttt{groq:qwen/qwen3.8-27b:C17}}
 
 \begin{itemize}
-  \item Attempt 1: HTTP 429, ``Rate limit reached \ldots\ on output tokens per minute (OTPM): Limit 1000, Used 916, Requested 175''. Saved as its own line.
-  \item Attempt 2, after the retry pause: HTTP 429 again (Used 816, Requested 186). Saved too.
-  \item The cell has reached the two-attempt limit; it is left unfinished and not called a third time.
-  \item On these lines \texttt{tokens\_prompt} and \texttt{tokens\_completion} are \textbf{empty}, not 0: no usage came back. An empty field means ``not measured''; a 0 means ``measured and equal to zero'' (as \texttt{cost\_native = 0} on OpenRouter).
-  \item Hypothesis, not tested: the 429s come from the Free-plan limit of 1000 output tokens per minute on Qwen combined with the 3\,s pacing. The error message says so, but we did not vary the pace.
+  \item Tentative 1 : HTTP 429, \og Rate limit reached \ldots\ on output tokens per minute (OTPM): Limit 1000, Used 916, Requested 175 \fg{}. Enregistrée comme une ligne à part.
+  \item Tentative 2, après la pause de retry : HTTP 429 encore (Used 816, Requested 186). Enregistrée aussi.
+  \item La cellule a atteint la limite de deux tentatives ; elle reste non finie et n'est pas appelée une troisième fois.
+  \item Sur ces lignes \texttt{tokens\_prompt} et \texttt{tokens\_completion} sont \textbf{vides}, pas à 0 : aucun usage n'est revenu. Vide veut dire \og pas mesuré \fg{} ; 0 veut dire \og mesuré et égal à zéro \fg{} (comme \texttt{cost\_native = 0} chez OpenRouter).
+  \item Hypothèse, non testée : les 429 viennent de la limite du Free plan à 1000 output tokens par minute sur Qwen, combinée au rythme de 3\,s. Le message d'erreur le dit, mais on n'a pas fait varier le rythme.
 \end{itemize}
 
-\subsection{Wrong agreement on C10 (the bridge to TD 2)}
+\subsection{Wrong agreement sur C10 (le pont vers le TD 2)}
 
-On C10 (age at order, reference 558\,980), Qwen (Groq) and Dots (OpenRouter) both return \textbf{119\,410}.
-Two providers, two families, the same wrong value. Cause: both keep only the ``year difference 25, birthday passed'' branch (Qwen writes a second branch with difference 24, which is age 23 and matches nothing).
-\textbf{Consequence:} a majority vote is not a proof of correctness. If these two models were the majority of a panel, the vote would return a wrong value with confidence. TD 2 studies this (\file{td2/B-consensus/README.md}).
+Sur C10 (âge à la commande, référence 558\,980), Qwen (Groq) et Dots (OpenRouter) renvoient tous les deux \textbf{119\,410}.
+Deux providers, deux familles, la même valeur fausse. Cause : les deux ne gardent que la branche \og différence 25, anniversaire passé \fg{} (Qwen écrit une deuxième branche avec une différence de 24, ce qui correspond à 23 ans et ne matche rien).
+\textbf{Conséquence :} un vote majoritaire n'est pas une preuve de justesse. Si ces deux modèles faisaient la majorité d'un panel, le vote renverrait une valeur fausse avec confiance. C'est le sujet du \emph{wrong consensus} au TD 2 (\file{td2/B-consensus/README.md}).
 
-\subsection{Portfolio view}
+\subsection{Vue portfolio}
 
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{l c >{\raggedright\arraybackslash}X c c}
 \toprule
-Model & Index & Paid price in / out (USD per M tokens) & Score & USD per question \\
+Modèle & Index & Prix payant in / out (USD par M tokens) & Score & USD par question \\
 \midrule
 gpt-oss-120b & 11.6 & 0.15 / 0.60 & 20/20 & 0.000250 \\
 gpt-oss-20b  & 9.0  & 0.075 / 0.30 & 17/20 & 0.000128 \\
-qwen3.8-27b  & 33.7 & 0.80 / 4.00 & 16/20 & about 0.001 \\
-north-mini-code & N/A & N/A (no paid route of the same model) & 14/20 & N/A \\
-dots-3-note  & N/A & N/A (preview, not in portfolio) & 13/20 & N/A \\
+qwen3.8-27b  & 33.7 & 0.80 / 4.00 & 16/20 & environ 0.001 \\
+north-mini-code & N/A & N/A (pas de route payante du même modèle) & 14/20 & N/A \\
+dots-3-note  & N/A & N/A (preview, absent du portfolio) & 13/20 & N/A \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\begin{keybox}[A strong point for the oral]
-Qwen has the \textbf{highest public index} (33.7) and the \textbf{highest price}, but it is not the best on our task.
-gpt-oss-120b has an index of 11.6, costs about four times less per question, and is 20/20.
-\textbf{A public index ranks models against each other on generic benchmarks; it does not say whether a model succeeds on your question.} Only a measurement on your own cases, against a reference, says that.
+\begin{keybox}[Argument fort pour l'oral]
+Qwen a le \textbf{public index le plus élevé} (33.7) et le \textbf{prix le plus haut}, mais ce n'est pas le meilleur sur notre tâche.
+gpt-oss-120b a un index de 11.6, coûte environ quatre fois moins par question, et fait 20/20.
+\textbf{Un public index classe les modèles entre eux sur des benchmarks génériques ; il ne dit pas si un modèle réussit ta question.} Seule une mesure sur tes propres cas, contre une référence, le dit.
 \end{keybox}
 
 %=====================================================================
-\section{Consequences: what we learn and what it feeds}
+\section{Conséquences : ce qu'on apprend et ce que ça alimente}
 %=====================================================================
 
 \begin{itemize}
-  \item \textbf{Difficulty is per question family, not per model.} Period and product questions are solved by every model, even the smallest. Age questions separate the models. This is the raw material of a \textbf{routing rule} (TD 2-C): cheap model for period/product, stronger check for age.
-  \item \textbf{Models can agree on a wrong value} (C10). So the quorum needs models from distinct families, abstention when there is no majority, and a fixture that tests the boundary of the convention (TD 2-B).
-  \item \textbf{A single model gives no signal when it is wrong.} gpt-oss-120b is 20/20 here, but nothing in its answer would tell us if it failed on question 21. This is the argument for a quorum on high-stakes questions.
-  \item \textbf{Access errors are a separate problem from accuracy.} Qwen's 429s are a capacity problem, not a quality problem. Mixing them would make Qwen look worse at SQL than it is.
-  \item \textbf{Cost is measurable from the trace}: tokens $\times$ price of a paid route of the same model. This is TD 3 (\file{td3/decision.md}). Our final recommendation for a figure shown to a customer: period/product questions to gpt-oss-20b, age questions to a 2-of-3 quorum, abstention to a human.
+  \item \textbf{La difficulté dépend de la famille de question, pas seulement du modèle.} Les questions de période et de produit sont réussies par tous les modèles, même les plus petits. Les questions d'âge séparent les modèles. C'est la matière première d'une \textbf{routing rule} (TD 2-C) : modèle pas cher pour période/produit, vérification plus forte pour l'âge.
+  \item \textbf{Des modèles peuvent être d'accord sur une valeur fausse} (C10). Donc le quorum a besoin de modèles de familles distinctes, d'une abstention quand il n'y a pas de majorité, et d'une fixture qui teste la frontière de la convention (TD 2-B).
+  \item \textbf{Un modèle seul ne donne aucun signal quand il se trompe.} gpt-oss-120b fait 20/20 ici, mais rien dans sa réponse ne nous dirait s'il se trompait sur une 21\textsuperscript{e} question. C'est l'argument pour un quorum sur les questions à enjeu.
+  \item \textbf{Les erreurs d'accès sont un problème séparé de la justesse.} Les 429 de Qwen sont un problème de capacité, pas de qualité. Les mélanger ferait paraître Qwen plus mauvais en SQL qu'il ne l'est.
+  \item \textbf{Le coût se mesure à partir de la trace} : tokens $\times$ prix d'une route payante du même modèle. C'est le TD 3 (\file{td3/decision.md}). Notre recommandation finale pour un chiffre montré à un client : questions période/produit vers gpt-oss-20b, questions d'âge vers un quorum 2-of-3, abstention vers un humain.
 \end{itemize}
 
 %=====================================================================
-\section{In a production setting}
+\section{Dans un cadre de production}
 %=====================================================================
 
-TD 1 is a small, controlled experiment. Every rule we followed corresponds to a practice that a real text-to-SQL or LLM system needs. For each theme: what we did in TD 1, and how it is done in production.
+Le TD 1 est une petite expérience contrôlée. Chaque règle qu'on a suivie correspond à une pratique dont un vrai système text-to-SQL ou LLM a besoin. Pour chaque thème : ce qu'on a fait au TD 1, et comment on le fait en production.
 
-\subsection{Evaluation against a ground truth}
-\textbf{TD 1:} twenty references, computed in SQL and checked independently in Python.
+\subsection{Évaluation contre une ground truth}
+\textbf{TD 1 :} vingt références, calculées en SQL et vérifiées indépendamment en Python.
 \begin{prodbox}
 \begin{itemize}
-  \item A \textbf{golden evaluation set}: hundreds of representative questions with validated answers, versioned in the repository, owned by the business (they define the conventions).
-  \item The eval set runs as a \textbf{regression test} in CI before any change of model, prompt or schema, and again periodically, because the model served under the same name can change without notice (``a measurement has a date'').
-  \item \textbf{Boundary fixtures} for each convention (birthday the day before / the day of / the day after the reference date, leap years, empty periods), because the random data may not exercise the edge cases.
-  \item More than one draw per question and confidence intervals: 20 questions $\times$ 1 draw is an observation, not an error rate.
+  \item Un \textbf{golden eval set} : des centaines de questions représentatives avec des réponses validées, versionné dans le repo, porté par le métier (c'est lui qui définit les conventions).
+  \item L'eval set tourne comme \textbf{regression test} en CI avant tout changement de modèle, de prompt ou de schéma, et aussi périodiquement, parce que le modèle servi sous le même nom peut changer sans prévenir (\og une mesure a une date \fg{}).
+  \item Des \textbf{boundary fixtures} pour chaque convention (anniversaire la veille / le jour / le lendemain de la date de référence, années bissextiles, périodes vides), parce que les données aléatoires ne couvrent pas forcément les cas limites.
+  \item Plus d'un tirage par question et des intervalles de confiance : 20 questions $\times$ 1 tirage, c'est une observation, pas un taux d'erreur.
 \end{itemize}
 \end{prodbox}
 
-\subsection{Executing model-generated code safely}
-\textbf{TD 1:} the sandbox opens the file read-only (\texttt{mode=ro}, \texttt{PRAGMA query\_only}), runs one statement, uses an \emph{authorizer} that allows only \texttt{SELECT} on the three tables and an allow-list of functions, caps the rows (10) and interrupts a query after a work or time budget (5\,s). Its self-tests check that \texttt{INSERT}, \texttt{DROP}, \texttt{ATTACH}, \texttt{PRAGMA}, \texttt{sqlite\_master}, \texttt{load\_extension}, recursive CTEs and cartesian explosions are all refused, and that the file hash is unchanged.
+\subsection{Exécuter du code généré par un modèle en sécurité}
+\textbf{TD 1 :} la sandbox ouvre le fichier en read-only (\texttt{mode=ro}, \texttt{PRAGMA query\_only}), exécute une seule instruction, utilise un \emph{authorizer} qui n'autorise que \texttt{SELECT} sur les trois tables et une allow-list de fonctions, plafonne les lignes (10) et interrompt une requête au-delà d'un budget de travail ou de temps (5\,s). Ses self-tests vérifient que \texttt{INSERT}, \texttt{DROP}, \texttt{ATTACH}, \texttt{PRAGMA}, \texttt{sqlite\_master}, \texttt{load\_extension}, les CTE récursives et les produits cartésiens explosifs sont tous refusés, et que le hash du fichier ne change pas.
 \begin{prodbox}
 \begin{itemize}
-  \item \textbf{Treat LLM output as untrusted input}, like user input: it can be wrong, and it can be manipulated by prompt injection (for example through data or a question that contains instructions).
-  \item \textbf{Least privilege at the database level}, not only in the code: a dedicated read-only role, access only to curated views, row-level security per tenant, no access to personal columns that the question does not need.
-  \item Run on a \textbf{read replica}, with a statement timeout, a row limit and a cost limit (\texttt{EXPLAIN} before execution), so a bad query cannot slow down the production database.
-  \item Defence in depth: parsing / allow-list in the application \emph{and} permissions in the database. The TD sandbox does both.
+  \item \textbf{Traiter la sortie du LLM comme une entrée non fiable}, comme une saisie utilisateur : elle peut être fausse, et elle peut être manipulée par prompt injection (par exemple via des données ou une question qui contient des instructions).
+  \item \textbf{Least privilege au niveau de la base}, pas seulement dans le code : un rôle dédié read-only, accès seulement à des vues préparées, row-level security par client (tenant), pas d'accès aux colonnes personnelles dont la question n'a pas besoin.
+  \item Exécuter sur une \textbf{read replica}, avec un statement timeout, une limite de lignes et une limite de coût (\texttt{EXPLAIN} avant exécution), pour qu'une mauvaise requête ne ralentisse pas la base de prod.
+  \item Defense in depth : parsing / allow-list dans l'application \emph{et} permissions dans la base. La sandbox du TD fait les deux.
 \end{itemize}
 \end{prodbox}
 
-\subsection{Make the business conventions explicit}
-\textbf{TD 1:} the conventions are written in the prompt, yet every failure is on the age convention.
+\subsection{Rendre les conventions métier explicites}
+\textbf{TD 1 :} les conventions sont écrites dans le prompt, et pourtant tous les échecs sont sur la convention d'âge.
 \begin{prodbox}
 \begin{itemize}
-  \item Do not ask the model to re-invent a business rule at every call. Put it in a \textbf{semantic layer}: a view or a SQL function \texttt{age\_on(birth\_date, day)}, a metric ``revenue excl.\ VAT'' defined once.
-  \item Even better for a closed set of question types: the model only fills \textbf{parameters} (dates, product list, age, reference date) of a validated query template, through structured output or tool calling. The model then does what it is good at (understanding the question) and the SQL stays correct by construction.
-  \item The conventions must be validated by the business owners; in our case the meaning of ``25 years old'' is a business decision, not a technical one.
+  \item Ne pas demander au modèle de réinventer une règle métier à chaque appel. La mettre dans une \textbf{semantic layer} : une vue ou une fonction SQL \texttt{age\_on(birth\_date, day)}, une métrique \og CA HT \fg{} définie une seule fois.
+  \item Encore mieux pour un ensemble fermé de types de questions : le modèle ne remplit que les \textbf{paramètres} (dates, liste de produits, âge, date de référence) d'un query template validé, via structured output ou tool calling. Le modèle fait ce qu'il fait bien (comprendre la question) et le SQL est correct par construction.
+  \item Les conventions doivent être validées par le métier ; dans notre cas le sens de \og 25 ans \fg{} est une décision métier, pas technique.
 \end{itemize}
 \end{prodbox}
 
-\subsection{Observability and traceability}
-\textbf{TD 1:} one line per HTTP attempt, saved before any retry, with provider, model requested and returned, prompt fingerprint, SQL, value, verdict, HTTP status, error, latency, tokens, native cost, attempt number, date and nature. Missing measurements stay empty.
+\subsection{Observability et traçabilité}
+\textbf{TD 1 :} une ligne par tentative HTTP, enregistrée avant tout retry, avec provider, modèle demandé et renvoyé, prompt fingerprint, SQL, valeur, verdict, statut HTTP, erreur, latence, tokens, coût natif, numéro de tentative, date et nature. Les mesures manquantes restent vides.
 \begin{prodbox}
 \begin{itemize}
-  \item The same idea at scale: structured logs or tracing (one span per model call), stored in a central place, with a request ID that links the user question, the model call(s), the SQL and the answer shown.
-  \item An \textbf{audit trail}: for any figure shown to a customer, we must be able to say which model, which prompt version and which query produced it.
-  \item \textbf{Prompt versioning}: the fingerprint is a version ID. A prompt change is a deployment, compared with the old version on the eval set (A/B or shadow mode).
-  \item \textbf{Separate natures}: test, replay and simulated traffic must never enter production dashboards of accuracy, latency or cost.
-  \item ``Empty is not zero'': a missing cost or token counter must stay unknown, otherwise the cost report is silently wrong.
+  \item La même idée à l'échelle : structured logs ou tracing (un span par appel de modèle), stockés dans un endroit central, avec un request ID qui relie la question utilisateur, le ou les appels de modèle, le SQL et la réponse affichée.
+  \item Un \textbf{audit trail} : pour tout chiffre montré à un client, on doit pouvoir dire quel modèle, quelle version de prompt et quelle requête l'ont produit.
+  \item \textbf{Prompt versioning} : le fingerprint est un ID de version. Changer de prompt, c'est un déploiement, comparé à l'ancienne version sur l'eval set (A/B test ou shadow mode).
+  \item \textbf{Natures séparées} : le trafic de test, de replay ou simulé ne doit jamais entrer dans les dashboards de prod de justesse, de latence ou de coût.
+  \item \og Vide n'est pas zéro \fg{} : un coût ou un compteur de tokens manquant doit rester inconnu, sinon le reporting de coût est faux sans que personne ne le voie.
 \end{itemize}
 \end{prodbox}
 
-\subsection{Reliability, rate limits and retries}
-\textbf{TD 1:} one request at a time, 3\,s pacing, 45\,s timeout, one bounded retry only on temporary errors, respect of \texttt{Retry-After}, idempotent cell IDs and a resumable state file.
+\subsection{Fiabilité, rate limits et retries}
+\textbf{TD 1 :} une requête à la fois, 3\,s entre deux appels, timeout de 45\,s, un seul retry borné et seulement sur les erreurs temporaires, respect du \texttt{Retry-After}, ID de cellule idempotent et state file qui permet de reprendre.
 \begin{prodbox}
 \begin{itemize}
-  \item Retries with \textbf{exponential backoff and jitter}, a maximum number of attempts, and \textbf{no retry on client errors} (4xx except 429), because a retry will not fix them and costs quota.
-  \item \textbf{Idempotency}: a request ID so that a retry never produces a second side effect or a double bill.
-  \item \textbf{Fallback provider or model} when a provider is down or rate-limited (circuit breaker), and a queue for requests that can wait for the quota to refill.
-  \item Separate SLOs: \textbf{availability} (did we get an answer?) and \textbf{accuracy} (was it right?). Our C17 shows why: an access failure is not a wrong answer.
+  \item Retries avec \textbf{exponential backoff et jitter}, un nombre maximum de tentatives, et \textbf{pas de retry sur les erreurs client} (4xx sauf 429), parce qu'un retry ne les corrige pas et consomme du quota.
+  \item \textbf{Idempotency} : un request ID pour qu'un retry ne produise jamais un deuxième effet de bord ou une double facture.
+  \item \textbf{Fallback} vers un autre provider ou modèle quand un provider est down ou rate-limité (circuit breaker), et une queue pour les requêtes qui peuvent attendre que le quota revienne.
+  \item SLO séparés : \textbf{availability} (est-ce qu'on a eu une réponse ?) et \textbf{accuracy} (est-ce qu'elle était juste ?). Notre C17 montre pourquoi : un échec d'accès n'est pas une mauvaise réponse.
 \end{itemize}
 \end{prodbox}
 
-\subsection{Free tiers are for prototyping, not for production}
-\textbf{TD 1:} Groq Free plan and OpenRouter \texttt{:free} routes, zero spend, but 429s on Qwen and a \emph{preview} model (Dots) whose identity and availability can change.
+\subsection{Les free tiers, c'est pour prototyper, pas pour la prod}
+\textbf{TD 1 :} Groq Free plan et routes OpenRouter \texttt{:free}, zéro dépense, mais des 429 sur Qwen et un modèle \emph{preview} (Dots) dont l'identité et la disponibilité peuvent changer.
 \begin{prodbox}
 \begin{itemize}
-  \item Free tiers have \textbf{low rate limits, no SLA}, and models can disappear. Production uses a paid route with a contract, or a self-hosted open-weight model (gpt-oss is open-weight).
-  \item \textbf{Data policy}: some free routes may log prompts or use them for training. Here only the schema and the question leave the machine, the customer data stays local, because the SQL runs on our side. In production this is a real advantage of text-to-SQL for GDPR (birth dates are personal data), but the data processing agreement of the provider must still be checked.
-  \item \textbf{Pin the exact model version} and date every measurement; re-run the eval set when the provider updates the model.
+  \item Les free tiers ont des \textbf{rate limits bas, pas de SLA}, et les modèles peuvent disparaître. En prod on utilise une route payante avec un contrat, ou un modèle open-weight self-hosted (gpt-oss est open-weight).
+  \item \textbf{Politique de données} : certaines routes gratuites peuvent logger les prompts ou s'en servir pour l'entraînement. Ici seuls le schéma et la question sortent de la machine, les données clients restent en local, parce que le SQL s'exécute chez nous. En prod c'est un vrai avantage du text-to-SQL pour le RGPD (les dates de naissance sont des données personnelles), mais il faut quand même vérifier le contrat de traitement des données (DPA) du provider.
+  \item \textbf{Pinner la version exacte du modèle} et dater chaque mesure ; relancer l'eval set quand le provider met à jour le modèle.
 \end{itemize}
 \end{prodbox}
 
-\subsection{Cost and model choice}
-\textbf{TD 1:} portfolio with index, price and access route; the best model on our task is not the one with the best index.
+\subsection{Coût et choix du modèle}
+\textbf{TD 1 :} portfolio avec index, prix et route d'accès ; le meilleur modèle sur notre tâche n'est pas celui qui a le meilleur index.
 \begin{prodbox}
 \begin{itemize}
-  \item Cost per call $=$ input tokens $\times$ input price $+$ output tokens $\times$ output price; reasoning tokens are billed as output. Example from the lecture: 20 people $\times$ 10 requests $\times$ 20 days $\times$ 12 months $=$ 48\,000 requests a year. At 0.00025 USD per question (gpt-oss-120b), that is about 12 USD a year; at 3 USD per request it is 144\,000 USD.
-  \item Choose the model by \textbf{measured accuracy on your own task} and by the \textbf{cost of an error} for the use case, not by the public index.
-  \item The level of checking (single model, quorum, human review) follows from the cost of an error, never from the available model.
+  \item Coût d'un appel $=$ input tokens $\times$ prix input $+$ output tokens $\times$ prix output ; les reasoning tokens sont facturés en output. Exemple du cours : 20 personnes $\times$ 10 requêtes $\times$ 20 jours $\times$ 12 mois $=$ 48\,000 requêtes par an. À 0.00025 USD par question (gpt-oss-120b), ça fait environ 12 USD par an ; à 3 USD par requête, 144\,000 USD.
+  \item Choisir le modèle selon la \textbf{justesse mesurée sur sa propre tâche} et le \textbf{coût d'une erreur} pour le cas d'usage, pas selon le public index.
+  \item Le niveau de vérification (modèle seul, quorum, revue humaine) découle du coût d'une erreur, jamais du modèle disponible.
 \end{itemize}
 \end{prodbox}
 
 \subsection{Human in the loop}
 \begin{prodbox}
-When models disagree or when a fixture fails, the system must \textbf{abstain and say so}, and send the question to a person (analyst, support). An abstention costs a few minutes of human work; a wrong figure shown to a customer costs a complaint and trust.
+Quand les modèles ne sont pas d'accord ou qu'une fixture échoue, le système doit \textbf{s'abstenir et le dire}, et envoyer la question à une personne (analyste, support). Une abstention coûte quelques minutes de travail humain ; un chiffre faux montré à un client coûte une réclamation et de la confiance.
 \end{prodbox}
 
 %=====================================================================
-\section{Limits and deviations (say them before you are asked)}
+\section{Limites et écarts (à dire avant qu'on les demande)}
 %=====================================================================
 
 \begin{itemize}
-  \item \textbf{One account per provider.} One person ran the five batches from one Groq account and one OpenRouter account; the protocol asks for two distinct OpenRouter accounts for C and E. Calls stayed sequential with at least 3\,s between them.
-  \item \textbf{Small sample}: 20 questions, one draw at temperature 0. These are batch observations, not error rates or a ranking. Temperature 0 is not perfectly deterministic either (two almost tied tokens can flip).
-  \item \textbf{Template mismatch}: the five-model summary template listed another model; we used the required \texttt{cohere/north-mini-code:free} of \file{modeles-autorises.json}.
-  \item North and Dots are \textbf{not in the portfolio}: index and paid price N/A, so their API-equivalent cost is unknown.
-  \item References not yet compared with the instructor's answer key at the time of the report.
+  \item \textbf{Un seul compte par provider.} Une seule personne a lancé les cinq batches depuis un compte Groq et un compte OpenRouter ; le protocole demande deux comptes OpenRouter distincts pour C et E. Les appels sont quand même restés séquentiels, avec au moins 3\,s entre eux.
+  \item \textbf{Petit échantillon} : 20 questions, un tirage à température 0. Ce sont des observations de batch, pas des taux d'erreur ni un classement. La température 0 n'est pas non plus parfaitement déterministe (deux tokens presque à égalité peuvent s'inverser).
+  \item \textbf{Template incohérent} : le template du five-model summary listait un autre modèle ; on a utilisé le modèle requis \texttt{cohere/north-mini-code:free} de \file{modeles-autorises.json}.
+  \item North et Dots ne sont \textbf{pas dans le portfolio} : index et prix payant N/A, donc leur coût équivalent API est inconnu.
+  \item Références pas encore comparées au corrigé de l'enseignant au moment du rapport.
 \end{itemize}
 
 %=====================================================================
-\section{Questions you may get, with short answers}
+\section{Questions probables et réponses courtes}
 %=====================================================================
 
-\newcommand{\qa}[2]{\par\smallskip\textbf{Q: #1}\par\textit{A:} #2\par}
+\newcommand{\qa}[2]{\par\smallskip\textbf{Q : #1}\par\textit{R :} #2\par}
 
-\qa{Why compute the reference yourselves instead of using the best model?}
-{Because then we would evaluate models with a model. The best model can also be wrong, and two models can agree on a wrong value (C10). The reference comes from SQL we wrote and a Python check that shares no code with it.}
+\qa{Pourquoi calculer la référence nous-mêmes au lieu d'utiliser le meilleur modèle ?}
+{Parce qu'on évaluerait des modèles avec un modèle. Le meilleur modèle peut aussi se tromper, et deux modèles peuvent être d'accord sur une valeur fausse (C10). La référence vient d'un SQL qu'on a écrit et d'un check Python qui ne partage aucun code avec lui.}
 
-\qa{Why the same prompt for every model?}
-{So that a gap between two models on the same question can only come from the model. The fingerprint \texttt{prompt\_sha256} proves it: same hash on every line of a question.}
+\qa{Pourquoi le même prompt pour tous les modèles ?}
+{Pour qu'un écart entre deux modèles sur la même question ne puisse venir que du modèle. Le fingerprint \texttt{prompt\_sha256} le prouve : même hash sur toutes les lignes d'une question.}
 
-\qa{Why temperature 0?}
-{To reduce the randomness of the draw and make the comparison fair. It is not a full guarantee of determinism, so one draw stays an observation.}
+\qa{Pourquoi température 0 ?}
+{Pour réduire l'aléatoire du tirage et rendre la comparaison équitable. Ce n'est pas une garantie complète de déterminisme, donc un tirage reste une observation.}
 
-\qa{What is the difference between a wrong answer and an access failure?}
-{A wrong answer is an executed query whose value differs from the reference. An access failure is a call that produced no answer (HTTP 429, 401, timeout). Qwen C17 is \texttt{not\_executed}, not \texttt{incorrect}. Mixing them would mix a quality problem with a capacity problem.}
+\qa{Quelle différence entre une mauvaise réponse et un échec d'accès ?}
+{Une mauvaise réponse, c'est une requête exécutée dont la valeur diffère de la référence. Un échec d'accès, c'est un appel qui n'a produit aucune réponse (HTTP 429, 401, timeout). Qwen C17 est \texttt{not\_executed}, pas \texttt{incorrect}. Les mélanger mélangerait un problème de qualité et un problème de capacité.}
 
-\qa{Why leave fields empty instead of 0?}
-{Empty means not measured; 0 means measured and equal to zero. On a 429 no token count comes back, so tokens are empty. On OpenRouter \texttt{cost\_native = 0} is a real measurement.}
+\qa{Pourquoi laisser des champs vides plutôt que 0 ?}
+{Vide = pas mesuré ; 0 = mesuré et égal à zéro. Sur un 429 aucun compteur de tokens ne revient, donc les tokens sont vides. Chez OpenRouter \texttt{cost\_native = 0} est une vraie mesure.}
 
-\qa{Why only one retry, and why keep every attempt?}
-{To protect the free quotas and keep the budget known in advance (100 first attempts plus a small margin). Every attempt is saved before the retry so the trace shows what really happened, including the failures.}
+\qa{Pourquoi un seul retry, et pourquoi garder toutes les tentatives ?}
+{Pour protéger les quotas gratuits et connaître le budget à l'avance (100 premières tentatives plus une petite marge). Chaque tentative est enregistrée avant le retry, donc la trace montre ce qui s'est vraiment passé, échecs compris.}
 
-\qa{How can a model's SQL be dangerous? How did you protect the database?}
-{It can write, drop tables, read system tables or run forever. Read-only file, \texttt{query\_only}, one statement, authorizer allowing only \texttt{SELECT} on three tables and some functions, row cap and time/work budget. The self-tests check the file hash is unchanged.}
+\qa{En quoi le SQL d'un modèle peut être dangereux ? Comment la base est protégée ?}
+{Il peut écrire, supprimer des tables, lire les tables système ou tourner indéfiniment. Fichier read-only, \texttt{query\_only}, une seule instruction, authorizer qui n'autorise que \texttt{SELECT} sur trois tables et quelques fonctions, plafond de lignes et budget temps/travail. Les self-tests vérifient que le hash du fichier ne change pas.}
 
-\qa{Why do all models fail on age and not on periods?}
-{A period is a direct comparison of text dates. A completed age needs two branches (year difference 25 with birthday passed, or 26 with birthday not yet reached), and models often write only the first, or use the year of birth. It is a business convention, not SQL syntax.}
+\qa{Pourquoi tous les modèles échouent sur l'âge et pas sur les périodes ?}
+{Une période, c'est une comparaison directe de dates en texte. Un âge révolu demande deux branches (différence 25 avec anniversaire passé, ou 26 avec anniversaire pas encore atteint), et les modèles n'écrivent souvent que la première, ou utilisent l'année de naissance. C'est une convention métier, pas de la syntaxe SQL.}
 
-\qa{Which model would you choose?}
-{It depends on the cost of an error. For an internal dashboard, gpt-oss-20b is enough for period/product questions. For a figure shown to a customer, our TD 3 decision: route period/product to gpt-oss-20b, send age questions to a 2-of-3 quorum of distinct families, abstain to a human. The public index alone would have chosen Qwen, which is not the best here.}
+\qa{Quel modèle choisirais-tu ?}
+{Ça dépend du coût d'une erreur. Pour un dashboard interne, gpt-oss-20b suffit pour les questions période/produit. Pour un chiffre montré à un client, notre décision du TD 3 : période/produit vers gpt-oss-20b, questions d'âge vers un quorum 2-of-3 de familles distinctes, abstention vers un humain. Le public index seul aurait choisi Qwen, qui n'est pas le meilleur ici.}
 
-\qa{What would you change for production?}
-{Bigger versioned eval set with boundary fixtures, a semantic layer or query templates for the conventions, a read-only database role on a replica, structured tracing with prompt versions, paid routes with pinned versions, backoff and fallback, abstention to a human.}
+\qa{Qu'est-ce que tu changerais pour la prod ?}
+{Un eval set plus grand et versionné avec des boundary fixtures, une semantic layer ou des query templates pour les conventions, un rôle read-only sur une read replica, du tracing structuré avec versions de prompt, des routes payantes avec versions pinnées, backoff et fallback, abstention vers un humain.}
 
 %=====================================================================
-\section{Where the files are}
+\section{Où sont les fichiers}
 %=====================================================================
 
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{lX}
 \toprule
-Content & File \\
+Contenu & Fichier \\
 \midrule
-Statement and protocol & \file{td1/kit/enonce-td1-en.md}, \file{td1/kit/consigne-etudiante-en.md} \\
-References & \file{td1/reference-td1.csv}, \file{td1/reference/build\_reference.py}, \newline \file{td1/reference/independent\_check.py} \\
-Orchestrator and sandbox & \file{td1/skeleton-multi-llm-en.py}, \file{td1/sandbox\_sqlite.py} \\
-Prompts and fingerprints & \file{td1/prompts-en.md} \\
-Raw traces & \file{td1/traces-td1.csv}, \file{td1/traces-td1.jsonl}, \file{td1/traces/} \\
-Comparison and pivot & \file{td1/model-question-comparison-en.csv}, \newline \file{td1/pivot-models-x-questions.md} \\
+Énoncé et protocole & \file{td1/kit/enonce-td1-en.md}, \file{td1/kit/consigne-etudiante-en.md} \\
+Références & \file{td1/reference-td1.csv}, \file{td1/reference/build\_reference.py}, \newline \file{td1/reference/independent\_check.py} \\
+Orchestrateur et sandbox & \file{td1/skeleton-multi-llm-en.py}, \file{td1/sandbox\_sqlite.py} \\
+Prompts et fingerprints & \file{td1/prompts-en.md} \\
+Traces brutes & \file{td1/traces-td1.csv}, \file{td1/traces-td1.jsonl}, \file{td1/traces/} \\
+Comparaison et pivot & \file{td1/model-question-comparison-en.csv}, \newline \file{td1/pivot-models-x-questions.md} \\
 Five-model summary & \file{td1/five-model-summary-en.csv} \\
-Access evidence & \file{td1/evidence/check-access-2026-10-21.txt}, \newline \file{td1/evidence/plans.md} \\
-Session report & \file{reports/td1.md} \\
+Preuves d'accès & \file{td1/evidence/check-access-2026-10-21.txt}, \newline \file{td1/evidence/plans.md} \\
+Rapport de séance & \file{reports/td1.md} \\
 \bottomrule
 \end{tabularx}
 \end{center}
