@@ -40,6 +40,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 │   ├── B-consensus/        wrong consensus (C10), review-1.md, review-2.md
 │   └── C-routing/          routing rule and simulator, review-1.md, review-2.md
 ├── td3/                    README, cost worksheet, decision, slides/, demo/
+├── presentation/           three Beamer slides (one per TD), LaTeX source and PDF
 └── reports/                td1.md, td2.md, td3.md
 ```
 
@@ -65,6 +66,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 │   ├── B-consensus/        wrong consensus (C10), review-1.md, review-2.md
 │   └── C-routing/          routing rule and simulator, review-1.md, review-2.md
 ├── td3/                    README, cost worksheet, decision, slides/, demo/
+├── presentation/           three Beamer slides (one per TD), LaTeX source and PDF
 └── reports/                td1.md, td2.md, td3.md
 ```
 
@@ -83,6 +85,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 | Routing rule and simulator | `td2/C-routing/README.md`, `td2/C-routing/routing-simulator-before.jsonl`, `td2/C-routing/routing-simulator-after.jsonl` |
 | Costs and decision (TD 3) | `td3/cost-calculation.csv`, `td3/configuration-comparison.csv`, `td3/decision.md`, same figures under the kit's own column names in `td3/templates/*-en.csv` |
 | Three slides | `td3/slides/slides.html` (open in a browser, arrow keys) |
+| Three Beamer slides (TD 1, TD 2, TD 3) | `presentation/td-slides.tex`, compiled to `presentation/td-slides.pdf` |
 | Demo for the table check | `td3/demo/demo-one-question.sh` (one live or replayed call, used to answer "where does this figure come from" at the table; TD 3 hand-in needs no video) |
 | Session reports | `reports/td1.md`, `reports/td2.md`, `reports/td3.md` |
 | TD 1 oral preparation (personal notes, in French) | `td1/oral/td1-oral.tex`, compiled to `td1/oral/td1-oral.pdf` |
@@ -109,6 +112,7 @@ python3 td2/C-routing/routage-adapte.py                # simulator, our rule
 python3 td3/configurations.py                # cost worksheet, configuration table, 3-of-5 decisions
 bash td3/demo/demo-one-question.sh --replay      # demo without network (nature replay)
 latexmk -pdf -cd td1/oral/td1-oral.tex          # TD 1 oral preparation document (needs a LaTeX distribution)
+latexmk -pdf -cd presentation/td-slides.tex     # three Beamer slides, one per TD
 ```
 
 The two network commands need keys:
