@@ -12,3 +12,5 @@ Thomas Pautras (Groq and OpenRouter accounts),E,batch E dots-3-note (20 cells),t
 "Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",,TD 3 costs and configuration table,td3/configurations.py; td3/cost-calculation.csv; td3/configuration-comparison.csv,,2026-10-21
 "Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",,TD 3 decision and slides,td3/decision.md; td3/slides/slides.html,,2026-10-21
 "Thomas Pautras, Azel Ouabdesselam, Vladimir Varenne-Welnovski, Arthur Belloc",,demo script and README,td3/demo/demo-one-question.sh; README.md,,2026-10-21
+Fotsing Dan,,"TD 3 review: total cost of gpt-oss-20b alone, vote on C18, tipping point",td3/review-B.md; td3/review-C.md,,2026-12-12
+Fotsing Dan,,TD 3: coordination of the update on the data of the day (branch fotsing),td3/; reports/td3.md,td3/review_check.py (script only),2026-12-12
