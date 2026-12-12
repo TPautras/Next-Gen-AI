@@ -1,11 +1,11 @@
 # Cross-review B: the outcomes and the decision
 
-> **Status: automated recomputation done; human cross-review NOT DONE.** The figures below were recomputed by a script written with AI assistance, not by a member of pair A. The reviewers check them, add their own findings, fill in their names, then change this status.
+> **Status: human review done on the items listed under "Findings of the reviewers"; the other figures were recomputed by a script written with AI assistance.**
 
 | | |
 |---|---|
-| Reviewers (pair A) | to be filled in |
-| Date of the human review | to be filled in |
+| Reviewer | Fotsing Dan |
+| Date of the human review | 2026-12-12 |
 | Automated recomputation | 2026-12-12, `python3 td3/review_check.py`, on commit `7e3fd39` |
 
 The script starts again from the raw traces, the reference and the prices, and shares no code with the scripts that it checks.
@@ -32,4 +32,11 @@ The script starts again from the raw traces, the reference and the prices, and s
 
 ## Findings of the reviewers
 
-To be filled in.
+Checked by hand by Fotsing Dan on 2026-12-12:
+
+| Item | Value in the repository | Value found | Same? |
+|---|---|---|---|
+| gpt-oss-20b alone, total cost per question: 0.00020466 + (3/20) x 50 | 7.500205 USD | 7.500205 USD | yes |
+| Vote of line 5 on C18 | 62480 kept with 2 votes | gpt-oss-120b 62480, gpt-oss-20b 62480, ling 25290: 62480 wins | yes |
+
+No difference found on these two items. The other items above were recomputed by the script only.
