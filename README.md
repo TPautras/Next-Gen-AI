@@ -16,33 +16,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 - **Single models:** gpt-oss-120b 20/20; gpt-oss-20b 17/20; Qwen3.8-27B 16/20, with one cell unfinished after two HTTP 429; north-mini-code 14/20; dots-3-note 13/20. Every failure involves an age filter.
 - **Votes:** the 2-of-3 vote makes 18 correct decisions and abstains twice, with no wrong consensus. The 3-of-5 vote makes 16 correct decisions and abstains four times.
 - **Wrong agreement:** in this batch, Qwen and Dots agree on the same wrong value for C10. The cause is the same incomplete age formula in both. A boundary fixture detects it.
-- **Recommendation:** for a figure shown to a customer, route period and product questions to gpt-oss-20b and send any age question to a 2-of-3 quorum, with abstention to a human.
-
-## Repository layout
-
-```
-.
-├── README.md
-├── contributions.csv
-├── td1/                    TD 1 and the shared base of the whole project
-│   ├── README.md
-│   ├── data/               boutique.sqlite, CSV files, manifest.json
-│   ├── traces/             raw traces per operator (A to E), batch log
-│   ├── reference/          reference builder and independent check
-│   ├── evidence/           access check, plans
-│   ├── oral/               TD 1 oral preparation (LaTeX source and PDF)
-│   ├── kit/                original kit: statements, guides, cost method, course/
-│   ├── skeleton-multi-llm-en.py, sandbox_sqlite.py, check_access.py, verify-data.py
-│   └── traces-td1.csv/.jsonl, reference-td1.csv, questions-td1.json, ...
-├── td2/
-│   ├── README.md
-│   ├── A-quorum/           vote, tests, review-1.md, review-2.md, atelier-vote.py
-│   ├── B-consensus/        wrong consensus (C10), review-1.md, review-2.md
-│   └── C-routing/          routing rule and simulator, review-1.md, review-2.md
-├── td3/                    README, cost worksheet, decision, slides/, demo/
-├── presentation/           three Beamer slides (one per TD), LaTeX source and PDF
-└── reports/                td1.md, td2.md, td3.md
-```
+- **Recommendation (TD 3, prices and data of the day):** for a figure shown to a customer, the 2-of-3 quorum of gpt-oss-120b, gpt-oss-20b and ling-3.0-flash-sante, with no majority sent to a human. On these twenty questions: 20 right, 0 wrong, 0 abstention; 0 of 20 still means an error rate of up to 16.1 % (95 %).
 
 ## Repository layout
 
@@ -65,7 +39,7 @@ This is the repository of one sub-group for the three lab sessions of the module
 │   ├── A-quorum/           vote, tests, atelier-vote.py, review-1.md, review-2.md
 │   ├── B-consensus/        wrong consensus (C10), review-1.md, review-2.md
 │   └── C-routing/          routing rule and simulator, review-1.md, review-2.md
-├── td3/                    README, cost worksheet, decision, slides/, demo/
+├── td3/                    README, data of the day, tables, decision, analysis, modified case, slides/, demo/
 ├── presentation/           three Beamer slides (one per TD), LaTeX source and PDF
 └── reports/                td1.md, td2.md, td3.md
 ```
@@ -83,9 +57,11 @@ This is the repository of one sub-group for the three lab sessions of the module
 | Vote (TD 2) | `Orchestrateur.vote_k_sur_n` in `td1/skeleton-multi-llm-en.py`; tests in `td2/A-quorum/voting-tests.csv`; decisions in `td2/A-quorum/vote-decisions.csv` (2-of-3) and `td2/A-quorum/vote-decisions-3of5.csv` |
 | Wrong consensus | `td2/B-consensus/README.md` (real case C10 and synthetic DEMO-VOTE) |
 | Routing rule and simulator | `td2/C-routing/README.md`, `td2/C-routing/routing-simulator-before.jsonl`, `td2/C-routing/routing-simulator-after.jsonl` |
-| Costs and decision (TD 3) | `td3/cost-calculation.csv`, `td3/configuration-comparison.csv`, `td3/decision.md`, same figures under the kit's own column names in `td3/templates/*-en.csv` |
-| Three slides | `td3/slides/slides.html` (open in a browser, arrow keys) |
-| Three Beamer slides (TD 1, TD 2, TD 3) | `presentation/td-slides.tex`, compiled to `presentation/td-slides.pdf` |
+| Costs and decision (TD 3) | `td3/configuration-comparison.csv`, `td3/cost-calculation.csv`, `td3/decision.md`, computed by `td3/configurations.py` from `td3/day-prices.csv` |
+| Tipping point, interval, limits (TD 3) | `td3/analysis.md`, computed by `td3/analysis.py` |
+| Modified case of the day (TD 3) | `td3/modified-case.md`, `td3/modified-case-table.csv` |
+| Sources of the third slide | `td3/slide3-sources.md` |
+| Three slides (TD 1, TD 2, TD 3) | `presentation/td-slides.pdf`, source `presentation/td-slides.tex`. Earlier version at the old prices: `td3/slides/slides.html` |
 | Demo for the table check | `td3/demo/demo-one-question.sh` (one live or replayed call, used to answer "where does this figure come from" at the table; TD 3 hand-in needs no video) |
 | Session reports | `reports/td1.md`, `reports/td2.md`, `reports/td3.md` |
 | TD 1 oral preparation (personal notes, in French) | `td1/oral/td1-oral.tex`, compiled to `td1/oral/td1-oral.pdf` |
@@ -109,7 +85,8 @@ python3 td2/B-consensus/wrong_consensus_check.py         # C10 and the boundary 
 python3 td2/B-consensus/demo_vote_toy.py                 # synthetic DEMO-VOTE
 python3 td2/C-routing/atelier-routage.py                   # simulator, supplied rule
 python3 td2/C-routing/routage-adapte.py                # simulator, our rule
-python3 td3/configurations.py                # cost worksheet, configuration table, 3-of-5 decisions
+python3 td3/configurations.py                # both TD 3 tables, cost worksheets, 3-of-5 decisions
+python3 td3/analysis.py                      # total costs, tipping points, 95 % intervals
 bash td3/demo/demo-one-question.sh --replay      # demo without network (nature replay)
 latexmk -pdf -cd td1/oral/td1-oral.tex          # TD 1 oral preparation document (needs a LaTeX distribution)
 latexmk -pdf -cd presentation/td-slides.tex     # three Beamer slides, one per TD
@@ -140,9 +117,10 @@ python3 td1/skeleton-multi-llm-en.py --run --models openrouter:dots-studio/dots-
 
 ## Open blocks
 
-- The references have not yet been compared with the instructor's answer key.
 - Batches C and E ran on the same OpenRouter account. The protocol asks for two distinct accounts.
 
-**Not open, decided by design:** the cost per question of the recommended configuration (`td3/decision.md`) stays N/A because north-mini-code has no documented paid route of the same model. Completing it would mean swapping a panel member or pricing a sixth model, both of which `td1/modeles-autorises.json` reserves for a separate, instructor-validated budget ("no sixth model in the selection"; "no new call required" for TD2/TD3). The known subtotal and its coverage are given instead.
+**Closed:** the twenty references are equal to the published reference values (compared on 2026-12-12, 20/20).
+
+**Not open:** the cost of the recommended quorum stays N/A, because the day model has no paid route. Its known subtotal and coverage are in `td3/configuration-comparison.csv`.
 
 TD 3's hand-in explicitly asks for no video; `td3/demo/demo-one-question.sh` is kept only to answer, live at the table, where a given figure comes from.

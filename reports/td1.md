@@ -17,7 +17,7 @@ Session of 2026-10-21. Pack 2026-10-18-students-1. Every figure below links to t
 - **Completed age on day D:** `year(D) - year(B) - (mm-dd(D) < mm-dd(B))`. For "at the time of the order", D is `substr(o.date, 1, 10)`.
 - **Revenue:** `COALESCE(SUM(quantity_product * price), 0)`, in cents excluding VAT, so 0 when nothing matches (C06 and C14 are 0: no orders in 2025, none after 2026-09-20).
 - **Independent check:** the Python check builds the 25th and 26th anniversaries as real dates, the age being 25 when `anniv25 <= D < anniv26`. It shares no code with the SQL. No birth date is a 29 February, so the leap-day branch is never exercised.
-- **Answer key:** the values have not been compared with the instructor's answer key yet; that is to do at the table.
+- **Answer key:** the twenty values are equal to the published reference values (compared on 2026-12-12, after the session).
 
 ## Results (nature real, last attempt per cell)
 
@@ -84,5 +84,5 @@ See `contributions.csv`.
 
 ## Next steps
 
-- Check the twenty references against the instructor's answer key.
+- Done on 2026-12-12: the twenty references are equal to the published reference values.
 - TD 2: vote on these traces (`td2/`).
