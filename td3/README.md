@@ -27,7 +27,8 @@ On Windows, use `python` in place of `python3`.
 | `../presentation/td-slides.pdf` | **The three slides**, one per TD |
 | `slides/slides.html` | Earlier deck of 2026-10-21, at the prices of 2026-10-05, without the day model. Kept for history, replaced by the deck above |
 | `slide3-sources.md` | Each figure of the third slide linked to its evidence |
-| `review-A.md`, `review-B.md`, `review-C.md` | Cross-review of each pair's work |
+| `review-A.md`, `review-B.md`, `review-C.md` | Review of each pair's work; the status of the human review is written in each file |
+| `review_check.py` | Independent recomputation used by the reviews, with no code shared with the other scripts |
 | `templates/` | The same tables under the file names of the course templates |
 | `demo/demo-one-question.sh` | Replays one stored call with `--replay`. Without argument it makes one live call, outside the batch |
 

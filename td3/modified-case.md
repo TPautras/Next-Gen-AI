@@ -49,4 +49,6 @@ Same use case (figure shown to a customer), same costs: 50 USD per error, 5 USD 
 
 **Does the recommendation change? No.** Line 5 stays first among the configurations with a check, and its errors and questions with no answer (1.25) stay under those of every other line. Its full total is N/A.
 
-**What the withdrawal costs: 1.25 USD per question** for our use case, that is 1.25 - 0.00, errors and questions with no answer. The calls part of this difference is N/A because ling has no price. The whole cost comes from abstentions: no wrong answer is added on these twenty questions. The limits of `td3/analysis.md` apply here too: 0 wrong of 20 means 0 % to 16.1 %.
+**What the withdrawal costs: 1.25 USD per question** for our use case, that is 1.25 - 0.00, errors and questions with no answer. The calls part of this difference is N/A because ling has no price. The whole cost comes from abstentions: no wrong answer is added on these twenty questions. 
+
+**Read again at the upper bound.** 0 wrong of 20 means 0 % to 16.1 %. At 16.1 %, line 5 costs 8.06 + 1.25 = 9.31 USD per question in errors and abstentions, against 18.02 for gpt-oss-20b alone at its own upper bound (3 wrong of 20, 36.0 %). The recommendation holds, but the intervals overlap: twenty questions do not prove it. The limits of `td3/analysis.md` apply here too.

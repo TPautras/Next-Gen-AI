@@ -1,6 +1,6 @@
 # Routing rule of the sub-group (one page)
 
-> Written in TD 2 with the prices of 2026-10-05; the costs per question on this page are at those prices. TD 3 recomputes them at the prices of the day (2026-12-02) in `td3/configuration-comparison.csv`. gpt-oss-20b stays the cheapest priced model, so the rule does not change.
+> Written in TD 2 with the prices of 2026-10-05; the costs per question on this page are at those prices. TD 3 recomputes them at the prices of the day (2026-12-02) in `td3/configuration-comparison.csv`. gpt-oss-20b stays the cheapest priced model, so the rule does not change. For a figure shown to a customer, TD 3 replaces the 2-of-3 panel of this page (gpt-oss-120b, north-mini-code, qwen3.8-27b) with the quorum of the day (gpt-oss-120b, gpt-oss-20b, ling-3.0-flash-sante) on every question: see `td3/decision.md`.
 
 Source of every choice: TD 1 batch of 2026-10-21, nature `real`, last attempt per cell in `td1/model-question-comparison-en.csv` (cell id = `provider:model:case`). Prices: Groq Developer, 2026-10-05, USD excl. tax per million tokens (input / output). Cost per question: API equivalent measured in `td3/configuration-comparison.csv`. Twenty questions support a hypothesis for this batch, not a general error rate.
 
